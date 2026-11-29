@@ -2,9 +2,9 @@
 // change stock in Matrix and publish (./bump-assets.sh runs the sync).
 // Keyed by our sku; a number, or { size: count }.
 lxApplyStock({
-    "SLA": {"M": 2, "XL": 2, "L": 3},
+    "SLA": {"M": 1, "XL": 2, "L": 2},
     "AU09282": {"M": 1, "L": 2, "XL": 1},
-    "LILX-TOP-CMP-SS-BLK": {"S": 0, "M": 3, "L": 1},
+    "LILX-TOP-CMP-SS-BLK": {"S": 0, "M": 3, "L": 2},
     "LILX-TOP-CMP-SS": {"S": 0, "M": 1, "L": 2},
     "LILX-TOP-CMP-LS": {"S": 0, "M": 0, "L": 1},
     "LILX-TOP-CMP-LS-BLK": {"S": 0, "M": 0, "L": 2, "XL": 0},
