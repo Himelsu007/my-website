@@ -2,8 +2,9 @@
    STORE HERO — players, colour, stock, tilt
    -----------------------------------------------------
    The markup is in merch.html, the look in css/store-hero.css. This:
-   - shows the players one after another, every few seconds, while the hero
-     is on screen and no product sheet is open over it. Each photo carries
+   - shows the players one after another, every 1.4 seconds, while the hero
+     is on screen and no product sheet is open over it. The first photo
+     always opens each lap; the rest are shuffled every lap. Each photo carries
      the tank's colour, where the ring and chip sit on him, and how far right
      he moves (data-c, data-ring, data-chip, data-x on the <img>);
    - keeps the tabs, the price and the button in step with the tank in the
@@ -51,20 +52,31 @@
     if (!shots.length) return;
     function colourOf(i) { return shots[i].getAttribute("data-c"); }
 
+    // The first photo (LeBron) always opens and starts each lap; the others
+    // come in a new random order every lap.
+    function shuffleRest() {
+        for (var k = shots.length - 1; k > 1; k--) {
+            var j = 1 + Math.floor(Math.random() * k);
+            var t = shots[k]; shots[k] = shots[j]; shots[j] = t;
+        }
+    }
+    shuffleRest();
+
     // ---- photos: each is fetched one turn ahead, once the page is in ----
-    var ready = [], pageIn = false;
+    var pageIn = false;
     function load(i) {
-        if (ready[i]) return ready[i];
         var img = shots[i];
+        if (img.lxReady) return img.lxReady;
         if (img.dataset.srcset) { img.srcset = img.dataset.srcset; img.removeAttribute("data-srcset"); }
         if (img.dataset.src) { img.src = img.dataset.src; img.removeAttribute("data-src"); }
-        ready[i] = img.decode ? img.decode().catch(function () {}) : Promise.resolve();
-        return ready[i];
+        img.lxReady = img.decode ? img.decode().catch(function () {}) : Promise.resolve();
+        return img.lxReady;
     }
 
     // ---- showing a player ----
     var current = 0;
     var keep = null;   // the colour someone picked, if they did
+    var laps = 0;
     function next(i) {
         for (var n = 1; n <= shots.length; n++) {
             var j = (i + n) % shots.length;
@@ -74,6 +86,7 @@
     }
     function pair(v) { return (v || "0,0").split(","); }
     function show(i) {
+        if (i === 0 && laps++) shuffleRest();   // back to the start: a fresh order
         current = i;
         var img = shots[i], c = colourOf(i), st = hero.style;
         var ring = pair(img.getAttribute("data-ring")), chip = pair(img.getAttribute("data-chip"));
