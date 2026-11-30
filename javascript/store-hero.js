@@ -24,7 +24,7 @@
     var hero = document.getElementById("store_hero");
     if (!hero || typeof products === "undefined") return;
 
-    var HOLD = 3000;   // how long each player stays, in ms
+    var HOLD = 1400;   // how long each player stays, in ms
     var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     var tabs = [].slice.call(hero.querySelectorAll(".sh-swatch"));
