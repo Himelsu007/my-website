@@ -16,7 +16,7 @@ lxApplyStock({
     "LILX-NBA-ELITE-CREW-SOCKS-WP": {"38 - 41": 0, "42 - 45": 1, "46 - 49": 0},
     "LILX-SOC-CREW-FADE": {"42 - 46": 1},
     "LILX-SOC-CREW-BLU": {"42 - 46": 0},
-    "LILX-SOC-CREW-RED": {"42 - 46": 1, "46 - 50": 0},
+    "LILX-SOC-CREW-RED": {"42 - 46": 0, "46 - 50": 0},
     "LILX-BAL-EVO-NXT": {"7": 1},
     "LILX-NBA-NIKE-HEADBAND": 1,
     "LILX-NBA-NIKE-WRISTBANDS": 0,
