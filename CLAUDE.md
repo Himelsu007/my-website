@@ -45,6 +45,9 @@ Static HTML/CSS/JS for www.lockedinlx.com: Lisbon pickup basketball runs, traini
   - `matrixSku` is set where Matrix's SKU differs from ours.
   - Only products Matrix doesn't have carry a hand-set `stock`.
 - Don't change prices without asking. Some Matrix prices differ from the store on purpose.
+- **Shoes on request** (the owner's call, 6 Dec 2026): shoes aren't stocked. A customer picks an EU size and sends a request on WhatsApp; the price and date (5–10 days) are confirmed there, they pay by MB WAY or transfer, and try them on at a Saturday run or get them delivered. Catalogue entries with `onRequest: true` and `category: "shoes"` get the "Shoes on request" shelf row (second, after Compression gear), the Shoes chip, and a sheet with "How it works" and one "Request on WhatsApp" button, no bag. `lxApplyStock`, `sync-stock.mjs` and `build-store.mjs` skip them: no Matrix stock, no product page, no Google listing, and the sheet keeps the store's address.
+  - Four empty cards (`placeholder: true`, `shoe-placeholder.svg`, made-up names) wait for the owner's models. They show only on localhost or with `merch.html?shoes` (remembered for the visit), never on the live shelf. To add a model, turn a placeholder into it: real name, `images` on white, `priceEUR` if fixed (otherwise "On request"), a Matrix `sku`, and drop `placeholder`.
+  - Before the first real model goes live, the Store Terms need a paragraph on ordered pairs (paid before ordering, delivery time, returns), and decide whether they get product pages and Google listings.
 
 ## Images
 

@@ -230,3 +230,41 @@
 @media (max-width: 900px) {
     html, body { overflow-x: hidden; }
 }
+
+/* ---------- Shoes on request: the sheet's "How it works" ----------
+   Numbered steps in the sheet's own ink, light on desktop and dark on
+   phones like the rest of it; the number sits in a small ring. */
+#product_modal .modal_request { margin-top: 22px; }
+#product_modal .request_steps {
+    list-style: none;
+    counter-reset: lx-step;
+    margin: 12px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 11px;
+}
+#product_modal .request_steps li {
+    counter-increment: lx-step;
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    column-gap: 12px;
+    align-items: baseline;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--pd-ink-2);
+}
+#product_modal .request_steps li::before {
+    content: counter(lx-step);
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid var(--pd-line-hi, var(--pd-line));
+    display: grid;
+    place-items: center;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--pd-ink);
+    transform: translateY(-1px);
+}
+#product_modal .request_steps b { font-weight: 600; color: var(--pd-ink); }

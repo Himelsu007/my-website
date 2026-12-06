@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <!-- The empty card for a shoe still waiting for its photo. -->
+  <rect width="400" height="400" fill="#FFFFFF"/>
+  <g transform="translate(201 196) scale(1.16) translate(-201 -205)" fill="none" stroke="#BDBAB2" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="58" y="244" width="290" height="20" rx="10" fill="#F1F0EC"/>
+    <path d="M64 244C60 226 70 212 92 208L150 200C170 197 186 188 200 174L226 146C234 138 246 136 256 140L300 156C312 160 318 168 320 178L326 214C332 222 342 230 344 244" fill="#FAFAF8"/>
+    <path d="M226 146C242 162 278 170 300 156"/>
+    <path d="M66 232C88 228 108 227 126 230"/>
+    <path d="M176 192l14 14M194 178l14 14M210 162l14 14"/>
+    <path d="M320 178l10-2 4 36"/>
+  </g>
+  <text x="200" y="322" text-anchor="middle" fill="#A9A69E" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="19" font-weight="600" letter-spacing="3.5">PHOTO COMING SOON</text>
+</svg>

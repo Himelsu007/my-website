@@ -188,7 +188,9 @@ function swap(html, re, replacement, label) {
 const metaTag = (attr, key, value) => new RegExp(`<meta ${attr}="${key}" content="[^"]*">`);
 
 // ---- merch.html: the store's own list ----
-const listed = products.filter(p => p.status !== "soon" || hasPrice(p));
+// Shoes on request (and their placeholders) have no page, feed line or
+// listing yet: they are ordered per request, not stocked.
+const listed = products.filter(p => !p.onRequest && (p.status !== "soon" || hasPrice(p)));
 let merch = read("merch.html");
 merch = swap(merch, /<!-- lx:store-ld -->[\s\S]*?<!-- \/lx:store-ld -->/, ldScript([
     {

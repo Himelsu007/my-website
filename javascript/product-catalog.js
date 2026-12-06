@@ -39,6 +39,13 @@
 //
 // `unavailable` (options that exist but are out) is filled in from stock. It
 // is only worth setting by hand on a product with no stock count at all.
+// Shoes on request are not stocked: the customer picks a size and sends a
+// request on WhatsApp, the price and date are confirmed there, and the pair is
+// ordered for them. `onRequest` keeps a product out of Matrix's stock, the bag
+// and Google; its sheet asks for a request instead of an order.
+var LX_SHOE_SIZES = ["40", "40.5", "41", "42", "42.5", "43", "44", "44.5", "45", "46", "47"];
+var LX_SHOE_PLACEHOLDER = "assets/images/products/shoes/shoe-placeholder.svg";
+
 const products = [
     // The shelf shows products in this order: the best-seller row (tanks and
     // tees) first, then the newest arrivals, then the rest.
@@ -472,8 +479,47 @@ const products = [
         description: "Compression that keeps your arm warm and supported from the first shot of the night to the last. In black.",
         optionTitle: "<strong>Quantity</strong>",
         options: ["1", "2", "3", "4"]
-    }
+    },
+
+    // ---- Shoes on request ----
+    // Empty cards waiting for the real models. `placeholder` shows them only
+    // in preview (see below), so the live shelf never offers a shoe that does
+    // not exist. To add a model, give one of these its real name, `images`
+    // (pack shots on white), `priceEUR` if the price is fixed, a `sku` from
+    // Matrix, and drop `placeholder`; the Shoes row then shows on the live site.
+    { name: "Baseline One", placeholder: true, onRequest: true, category: "shoes", status: "available", tile: "light",
+      image: LX_SHOE_PLACEHOLDER, options: LX_SHOE_SIZES, optionTitle: "Select Size (EU)",
+      lead: "Ordered for you, in your size.",
+      description: "Model and photos coming soon. Pick your size and send a request: we confirm the price and the date on WhatsApp before you pay anything." },
+    { name: "Night Run Low", placeholder: true, onRequest: true, category: "shoes", status: "available", tile: "light",
+      image: LX_SHOE_PLACEHOLDER, options: LX_SHOE_SIZES, optionTitle: "Select Size (EU)",
+      lead: "Ordered for you, in your size.",
+      description: "Model and photos coming soon. Pick your size and send a request: we confirm the price and the date on WhatsApp before you pay anything." },
+    { name: "Full Court Elite", placeholder: true, onRequest: true, category: "shoes", status: "available", tile: "light",
+      image: LX_SHOE_PLACEHOLDER, options: LX_SHOE_SIZES, optionTitle: "Select Size (EU)",
+      lead: "Ordered for you, in your size.",
+      description: "Model and photos coming soon. Pick your size and send a request: we confirm the price and the date on WhatsApp before you pay anything." },
+    { name: "Downtown Mid", placeholder: true, onRequest: true, category: "shoes", status: "available", tile: "light",
+      image: LX_SHOE_PLACEHOLDER, options: LX_SHOE_SIZES, optionTitle: "Select Size (EU)",
+      lead: "Ordered for you, in your size.",
+      description: "Model and photos coming soon. Pick your size and send a request: we confirm the price and the date on WhatsApp before you pay anything." }
 ];
+
+// Placeholder shoes show only in preview: merch.html?shoes (remembered for
+// the visit), or the site served on this Mac. The build tools keep them and
+// skip every `onRequest` product themselves.
+(function () {
+    if (typeof location === "undefined") return;
+    var preview = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    try {
+        if (/[?&]shoes(=|&|$)/.test(location.search)) sessionStorage.setItem("lxShoesPreview", "1");
+        if (sessionStorage.getItem("lxShoesPreview") === "1") preview = true;
+    } catch (e) {
+        if (/[?&]shoes(=|&|$)/.test(location.search)) preview = true;
+    }
+    if (preview) return;
+    for (var i = products.length - 1; i >= 0; i--) if (products[i].placeholder) products.splice(i, 1);
+})();
 
 // ========================================
 // SHORT PRODUCT CODES
@@ -549,6 +595,7 @@ function lxSizeStart(s) { var m = String(s).match(/\d+(\.\d+)?/); return m ? par
 // its status and `unavailable` as written.
 function lxApplyStock(counts) {
     products.forEach(function (p) {
+        if (p.onRequest) return;                // ordered per request, never stocked
         if (counts && Object.prototype.hasOwnProperty.call(counts, p.sku)) p.stock = counts[p.sku];
         if (p.stock == null || p.status === "soon") return;
         var sized = p.options && p.options.length && !/quantity/i.test(p.optionTitle || "");

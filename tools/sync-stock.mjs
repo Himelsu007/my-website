@@ -198,6 +198,7 @@ function countOf(m) {
 const counts = {};
 const unmatched = [];
 for (const p of products) {
+    if (p.onRequest) continue;     // shoes on request are never stocked
     const m = (p.matrixSku && bySku.get(p.matrixSku)) || bySku.get(p.sku) || byName.get(norm(p.name));
     if (m) counts[p.sku] = countOf(m);
     else if (p.stock == null) unmatched.push(p.name);

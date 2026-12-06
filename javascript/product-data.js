@@ -22,14 +22,15 @@ function buildProductCard(product, position = Infinity) {
     const absoluteIndex = products.indexOf(product);
     const loading = position < 4 ? "eager" : "lazy";
     const card = document.createElement("a");
-    card.href = productPath(product);
+    card.href = product.onRequest ? "/merch.html" : productPath(product);
     card.className = `products_box ${isSoldOutP(product) ? "is_sold_out" : ""} ${isSoon(product) ? "is_coming_soon" : ""}`;
     card.setAttribute("data-product-index", absoluteIndex);
     card.setAttribute("aria-label", `View details for ${product.name}, ${displayPrice(product)}`);
     card.innerHTML = `
         <div class="product_image_wrapper tile-${product.tile || "photo"}">
             <img src="${product.image}" alt="${product.name}" class="product_image" loading="${loading}" decoding="async">
-            ${product.tag ? `<span class="product_badge">${product.tag}</span>` : ""}
+            ${product.tag || (product.onRequest && product.priceEUR != null)
+                ? `<span class="product_badge">${product.tag || "On request"}</span>` : ""}
         </div>
         <div class="product_info">
             <span class="product_meta">${esc(productMeta(product))}</span>
@@ -43,8 +44,11 @@ function buildProductCard(product, position = Infinity) {
    name and category, so it can't say anything the catalogue doesn't. */
 function productMeta(p) {
     const n = String(p.name || "");
-    const maker = /wilson/i.test(n) ? "Wilson" : /nike|nba/i.test(n) ? "Nike" : "";
-    const kind = /tank/i.test(n) ? "Tank"
+    const maker = /wilson/i.test(n) ? "Wilson" : /jordan/i.test(n) ? "Jordan" : /nike|nba/i.test(n) ? "Nike"
+                : /adidas/i.test(n) ? "adidas" : /puma/i.test(n) ? "Puma" : /new balance/i.test(n) ? "New Balance"
+                : /under armour/i.test(n) ? "Under Armour" : "";
+    const kind = p.category === "shoes" ? "Shoes"
+               : /tank/i.test(n) ? "Tank"
                : /long sleeves?/i.test(n) ? "Long sleeve"
                : /short sleeves|tee\b|t-shirt/i.test(n) ? "Tee"
                : /headband/i.test(n) ? "Headband"
@@ -71,6 +75,7 @@ function variantOf(p) {
    then the rest by category. Order inside each row is the catalogue's. */
 const SHELF_ROWS = [
     { title: "Compression gear", filter: "apparel",     test: p => p.category === "apparel" },
+    { title: "Shoes on request", filter: "shoes",   test: p => p.category === "shoes" },
     { title: "Elite crew socks", filter: "socks",   test: p => p.category === "socks" },
     { title: "Basketballs", filter: "balls",        test: p => p.category === "balls" },
     { title: "Accessories", filter: "accessories",  test: p => p.category === "accessories" }
@@ -89,7 +94,8 @@ function shelfOrder() {
 /* What goes with this: other categories first (a tank pairs with socks and
    a sleeve, not with the other tank), one of each colour family, three at most. */
 const PAIR_WITH = { apparel: ["socks", "accessories"], socks: ["apparel", "accessories"],
-                    balls: ["socks", "apparel"], accessories: ["apparel", "socks"] };
+                    balls: ["socks", "apparel"], accessories: ["apparel", "socks"],
+                    shoes: ["socks", "apparel"] };
 function pairsFor(product) {
     // Taken in turns from each paired category (socks, then an accessory,
     // then socks again), so three suggestions are three different things.
@@ -235,6 +241,8 @@ function initFilterBar() {
     // it stays out of the row until a product is announced again.
     const soonChip = bar.querySelector('[data-filter="coming-soon"]');
     if (soonChip) soonChip.hidden = !products.some(isSoon);
+    const shoeChip = bar.querySelector('[data-filter="shoes"]');
+    if (shoeChip) shoeChip.hidden = !products.some(p => p.category === "shoes");
     document.getElementById("products_grid")?.addEventListener("click", (e) => {
         const see = e.target.closest(".shelf_row_all");
         if (!see) return;
@@ -299,6 +307,7 @@ const isSoldOutP  = p => p && p.status === "soldout";
 function displayPrice(p) {
     if (!p) return "";
     if (p.priceEUR != null) return formatPrice(p.priceEUR);
+    if (p.onRequest) return "On request";
     return STATUS_LABEL[p.status] || "";
 }
 
@@ -448,6 +457,9 @@ function openProductModal(index, opener, opts = {}) {
     const isComingSoon = isSoon(product);
     const isAvailable = isBuyable(product);
     const isQuantity = (product.optionTitle || "").toLowerCase().includes("quantity");
+    // Shoes on request: every size can be asked for, one pair per request,
+    // and the sheet sends a request instead of an order.
+    const onRequest = !!product.onRequest;
     const titleId = `modal_title_${slugify(product.name)}`;
     const unitPrice = product.priceEUR;
 
@@ -543,7 +555,7 @@ function openProductModal(index, opener, opts = {}) {
                 <div class="modal_variant_group">
                     <div class="modal_variant_header">
                         <h4 class="inter-medium">${product.optionTitle || "Select Size"}</h4>
-                        <button class="size_chart_link" type="button" aria-label="View size chart">View size chart ›</button>
+                        ${onRequest ? "" : `<button class="size_chart_link" type="button" aria-label="View size chart">View size chart ›</button>`}
                     </div>
                     <div class="variant_pills">${pillsHTML}</div>
                     <div class="size_chart_inline" hidden>${getSizeChartHTML(product)}</div>
@@ -551,7 +563,7 @@ function openProductModal(index, opener, opts = {}) {
             `;
             // How many, up to what is left of the size picked (or, before a
             // pick, of the best-stocked size).
-            if (isAvailable) {
+            if (isAvailable && !onRequest) {
                 const picked = onlyOne ? sizeChoices[0] : null;
                 const max = picked ? maxQty(product, picked) : Math.max(1, ...sizeChoices.map(o => maxQty(product, o)));
                 variantsHTML += qtyStepperHTML("<strong>Quantity</strong>", max,
@@ -604,13 +616,23 @@ function openProductModal(index, opener, opts = {}) {
         </div>`;
     }
 
+    // A shoe on request: one wide button that sends the request.
+    if (onRequest && isAvailable) {
+        const needsSize = (product.options || []).length > 1;
+        ctaHTML = `<div class="modal_cta_row">
+            <button id="whatsapp_order_btn" class="whatsapp_btn is-request ${needsSize ? "disabled" : ""}" type="button"
+                    data-index="${products.indexOf(product)}" data-go="Request on WhatsApp">
+                <span class="cta_label">${needsSize ? "Pick a size" : "Request on WhatsApp"}</span>
+            </button>
+        </div>`;
+    }
 
     // ---- BUILD ----
     // What sits where the reference has its rating. A true fact the buyer
     // wants, not a number nobody has given.
-    const CATEGORY_LABEL = { socks: "Socks", balls: "Basketballs", apparel: "Apparel", accessories: "Accessories" };
+    const CATEGORY_LABEL = { socks: "Socks", balls: "Basketballs", apparel: "Apparel", accessories: "Accessories", shoes: "Shoes" };
     const catLabel = CATEGORY_LABEL[product.category] || "";
-    const availability = isAvailable ? "Express Delivery in Lisbon"
+    const availability = isAvailable ? (onRequest ? "On request \u00b7 5\u201310 days" : "Express Delivery in Lisbon")
                        : isComingSoon ? "Coming soon" : "Sold out";
     // Basketballs don't carry the delivery line; their row reads "Basketballs |
     // In stock". A sold-out or coming-soon ball would still say so.
@@ -655,7 +677,7 @@ function openProductModal(index, opener, opts = {}) {
                 <div class="modal_meta">
                     ${catLabel ? `<span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8" r="1.4"/></svg>${catLabel}</span>${showAvailability ? `<i aria-hidden="true">|</i>` : ""}` : ""}
                     ${showAvailability ? `<span class="${isAvailable ? "" : "is-off"}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5h11v9H3z"/><path d="M14 9.5h3.6L21 13v2.5h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg>${availability}</span>` : ""}
-                    ${isAvailable ? `<i aria-hidden="true" class="meta_sep_stock">|</i><span class="meta_stock">In stock</span>` : ""}
+                    ${isAvailable && !onRequest ? `<i aria-hidden="true" class="meta_sep_stock">|</i><span class="meta_stock">In stock</span>` : ""}
                 </div>
 
                 <div class="modal_section">
@@ -663,6 +685,16 @@ function openProductModal(index, opener, opts = {}) {
                     ${product.lead ? `<p class="modal_lead">${product.lead}</p>` : ""}
                     <p class="modal_description">${product.description || "Premium gear for elite performance."}</p>
                 </div>
+
+                ${onRequest ? `<div class="modal_section modal_request">
+                    <h3 class="modal_section_title">How it works</h3>
+                    <ol class="request_steps">
+                        <li><span><b>Pick your size</b> and send the request on WhatsApp.</span></li>
+                        <li><span><b>We confirm the price and the date</b>, usually 5\u201310 days.</span></li>
+                        <li><span><b>Pay to place the order</b>, by MB WAY or bank transfer.</span></li>
+                        <li><span><b>Try them on at a Saturday run</b>, or get them delivered.</span></li>
+                    </ol>
+                </div>` : ""}
 
                 ${siblingHTML}
 
@@ -674,12 +706,17 @@ function openProductModal(index, opener, opts = {}) {
                 <!-- Desktop only: the facts a phone screen has no room for. All
                      of them already stated elsewhere on the site — nothing new
                      is promised here. -->
-                <ul class="modal_facts">
+                ${onRequest ? `<ul class="modal_facts">
+                    <li><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b>Ordered for you</b>In 5\u201310 days</span></li>
+                    <li><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a15 15 0 0 0 0 18M12 3a15 15 0 0 1 0 18M3.5 9h17M3.5 15h17"/></svg><span><b>Try them at a run</b>Collect at a Saturday game</span></li>
+                    <li><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><b>Price confirmed first</b>On WhatsApp, before you pay</span></li>
+                    <li><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12.5a8.3 8.3 0 0 1-12.2 7.3L3 21l1.3-4.6A8.3 8.3 0 1 1 20 12.5z"/></svg><span><b>No online payment</b>MB WAY or bank transfer</span></li>
+                </ul>` : `                <ul class="modal_facts">
                     <li><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5h11v9H3z"/><path d="M14 9.5h3.6L21 13v2.5h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg><span><b>Express delivery</b>Free anywhere in Lisbon</span></li>
                     <li><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a15 15 0 0 0 0 18M12 3a15 15 0 0 1 0 18M3.5 9h17M3.5 15h17"/></svg><span><b>Pick up at a run</b>Free, at your next game</span></li>
                     <li><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/></svg><span><b>30-day returns</b>Just message us</span></li>
                     <li><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12.5a8.3 8.3 0 0 1-12.2 7.3L3 21l1.3-4.6A8.3 8.3 0 1 1 20 12.5z"/></svg><span><b>No online payment</b>Confirm on WhatsApp</span></li>
-                </ul>
+                </ul>`}
                 ${(() => {
                     const pairs = pairsFor(product);
                     return pairs.length ? `<div class="modal_section modal_pairs">
@@ -730,7 +767,7 @@ function openProductModal(index, opener, opts = {}) {
        that can be shared or reloaded straight back onto this product. */
     if (opts.swap) {
         try {
-            history.replaceState({ lxModal: true, lxSlug: productSlug(product) }, "", productPath(product));
+            history.replaceState({ lxModal: true, lxSlug: productSlug(product) }, "", product.onRequest ? location.pathname + location.search : productPath(product));
         } catch (e) {}
     } else if (opts.initial) {
         pageProductOpen = true;
@@ -738,7 +775,7 @@ function openProductModal(index, opener, opts = {}) {
         modalHistoryPushed = true;
     } else if (!modalHistoryPushed) {
         try {
-            history.pushState({ lxModal: true, lxSlug: productSlug(product) }, "", productPath(product));
+            history.pushState({ lxModal: true, lxSlug: productSlug(product) }, "", product.onRequest ? location.pathname + location.search : productPath(product));
             modalHistoryPushed = true;
         } catch (e) {}
     }
@@ -1019,7 +1056,8 @@ function refreshCtaGate(modal) {
     // size", then "Pick a size", then the action itself.
     const label = modal.querySelector("#whatsapp_order_btn .cta_label");
     if (label) {
-        label.textContent = ready ? "Order on WhatsApp" : "Pick " + (missing.length === 2
+        const go = modal.querySelector("#whatsapp_order_btn").dataset.go || "Order on WhatsApp";
+        label.textContent = ready ? go : "Pick " + (missing.length === 2
             ? "a colour and size"
             : "a " + missing[0]);
     }
@@ -1260,6 +1298,15 @@ function initModal() {
             const activePill = modal.querySelector(".variant_pills:not(.color_pills) .pill.active");
             const qtyInput = modal.querySelector(".qty_input");
             const product = products[Number(waBtn.dataset.index)];
+
+            // A shoe on request: ask for it; the price and date come back in the chat.
+            if (product && product.onRequest) {
+                const size = activePill ? activePill.innerText.trim() : "";
+                const text = `Hi Locked In! I'd like to request the ${product.name}${size ? `, size EU ${size}` : ""}.` +
+                    `\n\nCan you confirm the price and when they'd arrive?`;
+                window.open(`https://wa.me/351911861637?text=${encodeURIComponent(text)}`, "_blank");
+                return;
+            }
 
             // Same composer as the bag, so one product and five products arrive
             // in the chat looking identical — header, reference, order slip.

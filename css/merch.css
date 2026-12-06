@@ -3136,7 +3136,8 @@ body:has(#product_modal.active) #lx_bag_pill {
 
 /* Basketballs fill their photos edge to edge, so cropped to the card they
    read as a close-up of leather. Shown whole, with room around them. */
-#product_modal .modal_image_wrapper[data-cat="balls"] img {
+#product_modal .modal_image_wrapper[data-cat="balls"] img,
+#product_modal .modal_image_wrapper[data-cat="shoes"] img {
     object-fit: contain;
     padding: 9%;
     box-sizing: border-box;
