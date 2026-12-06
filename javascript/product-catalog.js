@@ -482,27 +482,50 @@ const products = [
     },
 
     // ---- Shoes on request ----
-    // Empty cards waiting for the real models. `placeholder` shows them only
-    // in preview (see below), so the live shelf never offers a shoe that does
-    // not exist. To add a model, give one of these its real name, `images`
-    // (pack shots on white), `priceEUR` if the price is fixed, a `sku` from
-    // Matrix, and drop `placeholder`; the Shoes row then shows on the live site.
-    { name: "Baseline One", placeholder: true, onRequest: true, category: "shoes", status: "available", tile: "light",
-      image: LX_SHOE_PLACEHOLDER, options: LX_SHOE_SIZES, optionTitle: "Select Size (EU)",
-      lead: "Ordered for you, in your size.",
-      description: "Model and photos coming soon. Pick your size and send a request: we confirm the price and the date on WhatsApp before you pay anything." },
-    { name: "Night Run Low", placeholder: true, onRequest: true, category: "shoes", status: "available", tile: "light",
-      image: LX_SHOE_PLACEHOLDER, options: LX_SHOE_SIZES, optionTitle: "Select Size (EU)",
-      lead: "Ordered for you, in your size.",
-      description: "Model and photos coming soon. Pick your size and send a request: we confirm the price and the date on WhatsApp before you pay anything." },
-    { name: "Full Court Elite", placeholder: true, onRequest: true, category: "shoes", status: "available", tile: "light",
-      image: LX_SHOE_PLACEHOLDER, options: LX_SHOE_SIZES, optionTitle: "Select Size (EU)",
-      lead: "Ordered for you, in your size.",
-      description: "Model and photos coming soon. Pick your size and send a request: we confirm the price and the date on WhatsApp before you pay anything." },
-    { name: "Downtown Mid", placeholder: true, onRequest: true, category: "shoes", status: "available", tile: "light",
-      image: LX_SHOE_PLACEHOLDER, options: LX_SHOE_SIZES, optionTitle: "Select Size (EU)",
-      lead: "Ordered for you, in your size.",
-      description: "Model and photos coming soon. Pick your size and send a request: we confirm the price and the date on WhatsApp before you pay anything." }
+    // Ordered per request, not stocked (see LX_SHOE_SIZES above). Only the
+    // sizes the owner sources are offered: EU 44.5, 45 and 46 where the
+    // supplier has them (adidas sizes in thirds: 44 2/3, 45 1/3, 46). No
+    // priceEUR: the price is confirmed on WhatsApp. A new model can start as a
+    // `placeholder: true` card (LX_SHOE_PLACEHOLDER), shown only in preview.
+    {
+        name: "Nike KD19 University Red",
+        shelfName: "Nike KD19",
+        sku: "LILX-SHOES-NIKE-KD19-UR",
+        onRequest: true, category: "shoes", status: "available", tile: "light",
+        colorName: "University Red",
+        image: "assets/images/products/shoes/nike-kd19-university-red-1.webp",
+        images: ["assets/images/products/shoes/nike-kd19-university-red-1.webp", "assets/images/products/shoes/nike-kd19-university-red-2.webp", "assets/images/products/shoes/nike-kd19-university-red-3.webp", "assets/images/products/shoes/nike-kd19-university-red-4.webp", "assets/images/products/shoes/nike-kd19-university-red-5.webp", "assets/images/products/shoes/nike-kd19-university-red-6.webp"],
+        optionTitle: "Select Size (EU)",
+        options: ["44.5", "45"],
+        lead: "Kevin Durant's 19th, in full red.",
+        description: "The KD19 in University Red with University Gold and Stadium Green details. A dagger-shaped TPU frame locks the foot in on every cut, and Air Zoom Strobel cushioning gives energy back on every jump. Ordered for you: pick your size and we confirm the price and date on WhatsApp."
+    },
+    {
+        name: "adidas Harden Volume 10 Ruby Red",
+        shelfName: "adidas Harden Volume 10",
+        sku: "LILX-SHOES-ADIDAS-HARDEN-10-RR",
+        onRequest: true, category: "shoes", status: "available", tile: "light",
+        colorName: "Ruby Red",
+        image: "assets/images/products/shoes/adidas-harden-vol-10-ruby-red-1.webp",
+        images: ["assets/images/products/shoes/adidas-harden-vol-10-ruby-red-1.webp", "assets/images/products/shoes/adidas-harden-vol-10-ruby-red-2.webp", "assets/images/products/shoes/adidas-harden-vol-10-ruby-red-3.webp", "assets/images/products/shoes/adidas-harden-vol-10-ruby-red-4.webp", "assets/images/products/shoes/adidas-harden-vol-10-ruby-red-5.webp", "assets/images/products/shoes/adidas-harden-vol-10-ruby-red-6.webp"],
+        optionTitle: "Select Size (EU)",
+        options: ["44 2/3", "45 1/3", "46"],
+        lead: "James Harden's 10th, in Ruby Red.",
+        description: "The Harden Volume 10 in Pure Ruby with Core Black and Solar Lemon. adidas sizes run in thirds, so these are the closest to EU 44.5, 45 and 46. Ordered for you: pick your size and we confirm the price and date on WhatsApp."
+    },
+    {
+        name: "Nike KD19 SE White/Lagoon Pulse",
+        shelfName: "Nike KD19 SE",
+        sku: "LILX-SHOES-NIKE-KD19-SE-WL",
+        onRequest: true, category: "shoes", status: "available", tile: "light",
+        colorName: "White/Lagoon Pulse",
+        image: "assets/images/products/shoes/nike-kd19-se-white-lagoon-1.webp",
+        images: ["assets/images/products/shoes/nike-kd19-se-white-lagoon-1.webp", "assets/images/products/shoes/nike-kd19-se-white-lagoon-2.webp", "assets/images/products/shoes/nike-kd19-se-white-lagoon-3.webp", "assets/images/products/shoes/nike-kd19-se-white-lagoon-4.webp", "assets/images/products/shoes/nike-kd19-se-white-lagoon-5.webp", "assets/images/products/shoes/nike-kd19-se-white-lagoon-6.webp"],
+        optionTitle: "Select Size (EU)",
+        options: ["44.5", "45", "46"],
+        lead: "The KD19 SE, in white and lagoon blue.",
+        description: "The KD19 SE in White, Lagoon Pulse, Stadium Green and Metallic Silver, on an icy translucent sole. A triple stack of on-court tech for a responsive, locked-in ride. Ordered for you: pick your size and we confirm the price and date on WhatsApp."
+    }
 ];
 
 // Placeholder shoes show only in preview: merch.html?shoes (remembered for
