@@ -25,3 +25,9 @@ lxApplyStock({
     "LILX-NBA-NIKE-ELITE-SHOOTING-SLEEVE-WHITE": 0,
     "LILX-NBA-NIKE-ELITE-SHOOTING-SLEEVE-BLACK": 0
 });
+// Shoes on request: the site price, from Matrix's Shoe watch.
+lxApplyPrices({
+    "LILX-SHOES-NIKE-KD19-UR": 123.99,
+    "LILX-SHOES-ADIDAS-HARDEN-10-RR": 115.99,
+    "LILX-SHOES-NIKE-KD19-SE-WL": 169.99
+});

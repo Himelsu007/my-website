@@ -26,6 +26,7 @@ import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const SHOES = path.join(os.homedir(), "Library/Application Support/Matrix Data/shoes.json");
 const LEVELDB = path.join(os.homedir(), "Library/Application Support/Locked In/Local Storage/leveldb");
 const BACKUPS = path.join(os.homedir(), "Documents/Matrix/Backups");
 const OUT = path.join(ROOT, "javascript/product-stock.js");
@@ -207,16 +208,44 @@ for (const p of products) {
 const body = Object.entries(counts)
     .map(([sku, c]) => `    ${JSON.stringify(sku)}: ${JSON.stringify(c).replace(/,"/g, ', "').replace(/":/g, '": ')}`)
     .join(",\n");
-const file = `// Written by tools/sync-stock.mjs from ${matrix.from}. Do not edit:
+let file = `// Written by tools/sync-stock.mjs from ${matrix.from}. Do not edit:
 // change stock in Matrix and publish (./bump-assets.sh runs the sync).
 // Keyed by our sku; a number, or { size: count }.
 lxApplyStock({
 ${body}
 });
 `;
+// ---- shoes on request: the site price from Matrix's Shoe watch ----
+// Shop price +20€ under 120€, +10€ from 120€ (the owner's margin, 7 Dec 2026).
+// A failed check falls back to the last good reading; no reading, no price,
+// and the shoe shows "On request". Without the file, the last prices stay.
+const sitePrice = shop => Math.round((shop + (shop < 120 ? 20 : 10)) * 100) / 100;
+let prices = null;
+if (fs.existsSync(SHOES)) {
+    const watch = JSON.parse(fs.readFileSync(SHOES, "utf8")).results || {};
+    prices = {};
+    for (const p of products) {
+        if (!p.onRequest || !p.watch) continue;
+        const r = watch[p.watch];
+        const got = r && (r.ok ? r : r.good);
+        if (got && typeof got.price === "number" && got.price > 0 && (!got.currency || got.currency === "EUR")) {
+            prices[p.sku] = sitePrice(got.price);
+        }
+    }
+} else {
+    const old = fs.existsSync(OUT) && fs.readFileSync(OUT, "utf8").match(/lxApplyPrices\(\{\n([\s\S]*?)\n\}\);/);
+    if (old) prices = JSON.parse(`{${old[1]}}`);
+}
+const priceBody = prices ? Object.entries(prices).map(([sku, v]) => `    ${JSON.stringify(sku)}: ${v}`).join(",\n") : "";
+file += prices ? `// Shoes on request: the site price, from Matrix's Shoe watch.
+lxApplyPrices({
+${priceBody}
+});
+` : "";
+
 const before = fs.existsSync(OUT) ? fs.readFileSync(OUT, "utf8") : "";
 if (before !== file) fs.writeFileSync(OUT, file);
 
 const left = Object.values(counts).reduce((n, c) => n + (typeof c === "number" ? c : Object.values(c).reduce((a, b) => a + b, 0)), 0);
-console.log(`stock sync -> ${Object.keys(counts).length} products from ${matrix.from}, ${left} items left${before === file ? " (no change)" : ""}`);
+console.log(`stock sync -> ${Object.keys(counts).length} products from ${matrix.from}, ${left} items left, ${prices ? Object.keys(prices).length : 0} shoe prices${before === file ? " (no change)" : ""}`);
 if (unmatched.length) console.warn(`sync-stock: not in Matrix, sold without a limit: ${unmatched.join("; ")}`);

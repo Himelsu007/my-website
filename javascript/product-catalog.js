@@ -485,12 +485,16 @@ const products = [
     // Ordered per request, not stocked (see LX_SHOE_SIZES above). Only the
     // sizes the owner sources are offered: EU 44.5, 45 and 46 where the
     // supplier has them (adidas sizes in thirds: 44 2/3, 45 1/3, 46). No
-    // priceEUR: the price is confirmed on WhatsApp. A new model can start as a
+    // priceEUR: none here. `watch` names the shoe in Matrix's Shoe watch, and
+    // sync-stock.mjs writes its site price (shop price +20€ under 120€, +10€
+    // from 120€) into product-stock.js. With no reading it shows "On request".
+    // The price is still confirmed on WhatsApp. A new model can start as a
     // `placeholder: true` card (LX_SHOE_PLACEHOLDER), shown only in preview.
     {
         name: "Nike KD19 University Red",
         shelfName: "Nike KD19",
         sku: "LILX-SHOES-NIKE-KD19-UR",
+        watch: "kd19-red",
         onRequest: true, category: "shoes", status: "available", tile: "light",
         colorName: "University Red",
         image: "assets/images/products/shoes/nike-kd19-university-red-1.webp",
@@ -504,6 +508,7 @@ const products = [
         name: "adidas Harden Volume 10 Ruby Red",
         shelfName: "adidas Harden Volume 10",
         sku: "LILX-SHOES-ADIDAS-HARDEN-10-RR",
+        watch: "harden10-ruby",
         onRequest: true, category: "shoes", status: "available", tile: "light",
         colorName: "Ruby Red",
         image: "assets/images/products/shoes/adidas-harden-vol-10-ruby-red-1.webp",
@@ -517,6 +522,7 @@ const products = [
         name: "Nike KD19 SE White/Lagoon Pulse",
         shelfName: "Nike KD19 SE",
         sku: "LILX-SHOES-NIKE-KD19-SE-WL",
+        watch: "kd19-se",
         onRequest: true, category: "shoes", status: "available", tile: "light",
         colorName: "White/Lagoon Pulse",
         image: "assets/images/products/shoes/nike-kd19-se-white-lagoon-1.webp",
@@ -600,6 +606,14 @@ function lxStockFor(p, option) {
     var want = lxStockNorm(option);
     for (var k in s) if (lxStockNorm(k) === want) return s[k];
     return 0;                                      // a size Matrix doesn't have
+}
+
+// Called by product-stock.js with the site price of each shoe on request,
+// keyed by our sku (worked out from Matrix's Shoe watch by sync-stock.mjs).
+function lxApplyPrices(prices) {
+    products.forEach(function (p) {
+        if (p.onRequest && prices && typeof prices[p.sku] === "number") p.priceEUR = prices[p.sku];
+    });
 }
 
 // Sizes follow Matrix, whatever was listed here.

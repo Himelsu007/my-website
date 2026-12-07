@@ -1302,7 +1302,8 @@ function initModal() {
             // A shoe on request: ask for it; the price and date come back in the chat.
             if (product && product.onRequest) {
                 const size = activePill ? activePill.innerText.trim() : "";
-                const text = `Hi Locked In! I'd like to request the ${product.name}${size ? `, size EU ${size}` : ""}.` +
+                const price = product.priceEUR != null ? ` (${formatPrice(product.priceEUR)} on the site)` : "";
+                const text = `Hi Locked In! I'd like to request the ${product.name}${size ? `, size EU ${size}` : ""}${price}.` +
                     `\n\nCan you confirm the price and when they'd arrive?`;
                 window.open(`https://wa.me/351911861637?text=${encodeURIComponent(text)}`, "_blank");
                 return;
