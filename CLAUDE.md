@@ -25,7 +25,7 @@ Static HTML/CSS/JS for www.lockedinlx.com: Lisbon pickup basketball runs, traini
 - the `lx:store-ld` block in `merch.html`
 - `javascript/product-stock.js`
 
-`tools/build-store.mjs` writes the first four from the catalogue. `tools/sync-stock.mjs` writes the stock file from Matrix, the owner's inventory app.
+`tools/build-store.mjs` writes the first four from the catalogue. `tools/sync-stock.mjs` writes the stock file from Matrix, the owner's inventory app: the stock, and the shoes' prices.
 
 ## Product catalogue: `javascript/product-catalog.js`
 
@@ -45,8 +45,13 @@ Static HTML/CSS/JS for www.lockedinlx.com: Lisbon pickup basketball runs, traini
   - `matrixSku` is set where Matrix's SKU differs from ours.
   - Only products Matrix doesn't have carry a hand-set `stock`.
 - Don't change prices without asking. Some Matrix prices differ from the store on purpose.
-- **Shoes on request** (the owner's call, 6 Dec 2026): shoes aren't stocked. A customer picks an EU size and sends a request on WhatsApp; the price and date (5–10 days) are confirmed there, they pay by MB WAY or transfer, and try them on at a Saturday run or get them delivered. Catalogue entries with `onRequest: true` and `category: "shoes"` get the "Shoes on request" shelf row (second, after Compression gear), the Shoes chip, and a sheet with "How it works" and one "Request on WhatsApp" button, no bag. `lxApplyStock`, `sync-stock.mjs` and `build-store.mjs` skip them: no Matrix stock, no product page, no Google listing, and the sheet keeps the store's address.
-  - The models (6 Dec 2026): Nike KD19 University Red (EU 44.5, 45), adidas Harden Volume 10 Ruby Red (44 2/3, 45 1/3, 46: adidas sizes in thirds) and Nike KD19 SE White/Lagoon Pulse (44.5, 45, 46), photos from Basketball Emotion and Nike in `assets/images/products/shoes/` (Nike's grey lifted to white), no fixed price ("On request"). The owner only sources EU 44.5 / 45 / 46. Matrix watches these shops' stock and prices every 12 hours.
+- **Shoes on request** (the owner's call, 6 Dec 2026): shoes aren't stocked. A customer picks an EU size and sends a request on WhatsApp; the price and date (5–10 days) are confirmed there, they pay by MB WAY or transfer, and try them on at a Saturday run or get them delivered. Catalogue entries with `onRequest: true` and `category: "shoes"` get the "Shoes on request" shelf row (second, after Compression gear), the Shoes chip, and a sheet with "How it works" and one "Request on WhatsApp" button, no bag. `lxApplyStock` and `build-store.mjs` skip them: no Matrix stock, no product page, no Google listing, and the sheet keeps the store's address. `sync-stock.mjs` only gives them prices (below).
+  - The models are the catalogue's `onRequest` shoes. The first three (6 Dec 2026) were Nike KD19 University Red (EU 44.5, 45), adidas Harden Volume 10 Ruby Red (44 2/3, 45 1/3, 46: adidas sizes in thirds) and Nike KD19 SE White/Lagoon Pulse (44.5, 45, 46), photos from Basketball Emotion and Nike in `assets/images/products/shoes/` (Nike's grey lifted to white). The owner only sources EU 44.5 / 45 / 46.
+  - **Prices** (the owner's call, 7 Dec 2026): the shop's current price plus the owner's profit, **+20 € under 120 €, +10 € from 120 €**, cents kept.
+    - The shop prices come from Matrix's Shoe watch, which reads each shop page twice a day into `~/Library/Application Support/Matrix Data/shoes.json`. Each shoe's `watch` id (e.g. `kd19-red`) links it to its entry there.
+    - `sync-stock.mjs` adds the profit (`sitePrice`) and writes the prices into `product-stock.js` as `lxApplyPrices({sku: price})`. With no reading, a shoe shows "On request"; if the file is missing (in the cloud), the last prices stay.
+    - When a shop price moves, Matrix runs `tools/publish-stock.sh` a minute later, so the site follows on its own. Don't hand-set shoe prices: change the rule.
+    - The price shows on the shelf card (with the "On request" badge) and the sheet, and the WhatsApp request includes it. It's still confirmed on WhatsApp.
   - A model can start as an empty card: `placeholder: true` with `LX_SHOE_PLACEHOLDER`, shown only on localhost or with `merch.html?shoes`.
   - The Store Terms (section 2) say: price and date confirmed on WhatsApp, paid by MB WAY or transfer before the pair is ordered, full refund if it can't be got, try on at a run, returns as section 6. Shoes have no product pages or Google listings yet.
 
@@ -120,7 +125,7 @@ Static HTML/CSS/JS for www.lockedinlx.com: Lisbon pickup basketball runs, traini
 
 ## Things that need the owner's Mac
 
-- The Matrix stock sync. In the cloud, `sync-stock.mjs` finds no Matrix, keeps the last stock, and the rest of the build still runs.
+- The Matrix stock sync. In the cloud, `sync-stock.mjs` finds no Matrix, keeps the last stock and shoe prices, and the rest of the build still runs.
 - Photos in `~/Downloads` and in Matrix's media folder. Images for the site need to be committed to the repo first.
 
 ## Google
