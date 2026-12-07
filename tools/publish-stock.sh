@@ -15,7 +15,13 @@ export PATH="/usr/local/bin:/opt/homebrew/bin:$PATH" GIT_TERMINAL_PROMPT=0
 if git status --porcelain | grep -v '\.DS_Store$' | grep -q .; then
     echo "busy: the site has uncommitted changes"; exit 0
 fi
-git pull --rebase --autostash -q origin main >/dev/null 2>&1 || { echo "error: git pull failed"; exit 1; }
+# A pull can fail for a moment (no network just after waking, another git
+# command holding the lock), so it tries once more; a failure says git's reason.
+pull() { git pull --rebase --autostash -q origin main 2>&1; }
+if ! why=$(pull); then
+    sleep 15
+    why=$(pull) || { echo "error: git pull failed: $(echo "$why" | grep -m1 -E '^(fatal|error):' || echo "$why" | tail -1)"; exit 1; }
+fi
 
 before=$(git hash-object javascript/product-stock.js)
 node tools/sync-stock.mjs >/dev/null || { echo "error: stock sync failed"; exit 1; }
