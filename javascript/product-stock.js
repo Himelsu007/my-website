@@ -8,6 +8,8 @@ lxApplyStock({
     "LILX-TOP-CMP-SS": {"S": 0, "M": 1, "L": 2},
     "LILX-TOP-CMP-LS": {"S": 0, "M": 0, "L": 1},
     "LILX-TOP-CMP-LS-BLK": {"S": 0, "M": 0, "L": 2, "XL": 0},
+    "LILX-BTM-CMP-TIGHTS-BLK": {"S": 0, "M": 0, "L": 0, "XL": 0},
+    "LILX-BTM-CMP-SHORTS-BLK": {"S": 0, "M": 0, "L": 0, "XL": 0},
     "LILX-GEN-CREW-PNK": {"42 - 46": 1},
     "LILX-GEN-CREW-LBL": {"42 - 46": 1},
     "LILX-NBA-ELITE-CREW-SOCKS": {"42 - 46": 4},
