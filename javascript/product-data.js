@@ -51,6 +51,8 @@ function productMeta(p) {
                : /tank/i.test(n) ? "Tank"
                : /long sleeves?/i.test(n) ? "Long sleeve"
                : /short sleeves|tee\b|t-shirt/i.test(n) ? "Tee"
+               : /tights|leggings/i.test(n) ? "Tights"
+               : /\bshorts\b/i.test(n) ? "Shorts"
                : /headband/i.test(n) ? "Headband"
                : /wristband/i.test(n) ? "Wristbands"
                : /sleeve/i.test(n) ? "Shooting sleeve"

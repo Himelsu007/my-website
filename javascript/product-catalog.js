@@ -176,6 +176,40 @@ const products = [
         options: ["M", "L", "XL"]
     },
     {
+        // Back on 9 Dec 2026 with new photos (the old #LHB listing was
+        // retired on 4 Oct). Price set by the owner; stock from Matrix.
+        name: "Nike Pro NBA Compression Tights \u2014 Black",
+        shelfName: "Nike Pro NBA Compression Tights",
+        sku: "LILX-BTM-CMP-TIGHTS-BLK",
+        colorName: "Black",
+        tile: "light",
+        priceEUR: 40,
+        status: "available",
+        category: "apparel",
+        image: "assets/images/products/nike-compression-tights/nike-compression-tights-black.webp",
+        lead: "Full length, locked in.",
+        description: "Nike Pro NBA compression tights in black: Dri-FIT, light and tight from waist to ankle, to wear under your shorts on colder nights and longer runs.",
+        optionTitle: "<strong>Size</strong>",
+        options: ["S", "M", "L", "XL"]
+    },
+    {
+        // Back on 9 Dec 2026 with a new photo (the old #SHB listing was
+        // retired on 4 Oct). Price set by the owner; stock from Matrix.
+        name: "Nike Pro NBA Compression Shorts \u2014 Black",
+        shelfName: "Nike Pro NBA Compression Shorts",
+        sku: "LILX-BTM-CMP-SHORTS-BLK",
+        colorName: "Black",
+        tile: "light",
+        priceEUR: 32.99,
+        status: "available",
+        category: "apparel",
+        image: "assets/images/products/nike-compression-shorts/nike-compression-shorts-black.webp",
+        lead: "Support where it counts.",
+        description: "Nike Pro NBA compression shorts in black: Dri-FIT, tight to the body and cut above the knee, made to be worn under your game shorts, run after run.",
+        optionTitle: "<strong>Size</strong>",
+        options: ["S", "M", "L", "XL"]
+    },
+    {
         // Named as in Matrix's inventory, so orders link to that stock.
         name: "Nike Nba Elite Crew Socks Pink",
         shelfName: "Nike NBA Elite Crew Socks",
