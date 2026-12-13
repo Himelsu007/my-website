@@ -13,6 +13,11 @@ Static HTML/CSS/JS for www.lockedinlx.com: Lisbon pickup basketball runs, traini
   - it syncs the stock, and stops at "unchanged" if nothing moved;
   - otherwise it runs `./bump-assets.sh`, commits "Stock from Matrix" and pushes;
   - it stops at "busy" while the repo has uncommitted changes, so commit or stash your work, or the store's stock waits.
+- Runs can be pushed from Matrix (Business → Pickup games → a run → Push). It runs `tools/publish-run.sh`, which uses `tools/runs.mjs` to add the run to `javascript/events.js`:
+  - the oldest of the three listed runs drops off;
+  - a run on a date already listed is updated in place instead;
+  - it then runs `./bump-assets.sh`, commits "Runs: add …, drop …" and pushes;
+  - like the stock publish, it stops at "busy" while the repo has uncommitted changes.
 - The site is published by `.github/workflows/static.yml`, which uploads the repo as it is (no Jekyll) after removing `CLAUDE.md`, `docs/`, `tools/`, `bump-assets.sh` and `skills-lock.json`. Anything else in the repo is public, so keep personal details out of it.
 - Check it's live with `curl -sL "https://www.lockedinlx.com/<page>?nc=$RANDOM"` and wait until the `?v=` stamp matches the commit. Use `www` and `-L`, because the bare domain redirects. Pages are cached for 10 minutes.
 - When replacing an image, give it a new filename so browsers don't keep showing the old one.
