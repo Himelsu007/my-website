@@ -46,7 +46,7 @@ function productMeta(p) {
     const n = String(p.name || "");
     const maker = /wilson/i.test(n) ? "Wilson" : /jordan/i.test(n) ? "Jordan" : /nike|nba/i.test(n) ? "Nike"
                 : /adidas/i.test(n) ? "adidas" : /puma/i.test(n) ? "Puma" : /new balance/i.test(n) ? "New Balance"
-                : /under armour/i.test(n) ? "Under Armour" : "";
+                : /under armour/i.test(n) ? "Under Armour" : /converse/i.test(n) ? "Converse" : "";
     const kind = p.category === "shoes" ? "Shoes"
                : /tank/i.test(n) ? "Tank"
                : /long sleeves?/i.test(n) ? "Long sleeve"

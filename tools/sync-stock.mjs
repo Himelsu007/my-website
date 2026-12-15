@@ -216,20 +216,26 @@ ${body}
 });
 `;
 // ---- shoes on request: the site price from Matrix's Shoe watch ----
-// Shop price +20€ under 120€, +10€ from 120€ (the owner's margin, 7 Dec 2026).
-// A failed check falls back to the last good reading; no reading, no price,
-// and the shoe shows "On request". Without the file, the last prices stay.
-const sitePrice = shop => Math.round((shop + (shop < 120 ? 20 : 10)) * 100) / 100;
+// Shop price +20€ under 120€, +10€ from 120€ (the owner's margin, 7 Dec 2026),
+// unless the shoe's watch item in Matrix has its own `profit` in euros (the
+// Foot Locker shoes of 15 Dec 2026 are +25€). Matrix's Shoe watch card shows
+// the same price. A failed check falls back to the last good reading; no
+// reading, no price, and the shoe shows "On request". Without the file, the
+// last prices stay.
+const sitePrice = (shop, profit) =>
+    Math.round((shop + (typeof profit === "number" && profit >= 0 ? profit : shop < 120 ? 20 : 10)) * 100) / 100;
 let prices = null;
 if (fs.existsSync(SHOES)) {
-    const watch = JSON.parse(fs.readFileSync(SHOES, "utf8")).results || {};
+    const shoes = JSON.parse(fs.readFileSync(SHOES, "utf8"));
+    const watch = shoes.results || {};
+    const items = Object.fromEntries((shoes.items || []).map(i => [i.id, i]));
     prices = {};
     for (const p of products) {
         if (!p.onRequest || !p.watch) continue;
         const r = watch[p.watch];
         const got = r && (r.ok ? r : r.good);
         if (got && typeof got.price === "number" && got.price > 0 && (!got.currency || got.currency === "EUR")) {
-            prices[p.sku] = sitePrice(got.price);
+            prices[p.sku] = sitePrice(got.price, items[p.watch]?.profit);
         }
     }
 } else {

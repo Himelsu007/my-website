@@ -517,11 +517,14 @@ const products = [
 
     // ---- Shoes on request ----
     // Ordered per request, not stocked (see LX_SHOE_SIZES above). Only the
-    // sizes the owner sources are offered: EU 44.5, 45 and 46 where the
-    // supplier has them (adidas sizes in thirds: 44 2/3, 45 1/3, 46). No
-    // priceEUR: none here. `watch` names the shoe in Matrix's Shoe watch, and
-    // sync-stock.mjs writes its site price (shop price +20€ under 120€, +10€
-    // from 120€) into product-stock.js. With no reading it shows "On request".
+    // sizes the owner sources are offered, chosen per shoe: mostly EU 44.5, 45
+    // and 46 (adidas sizes in thirds: 44 2/3, 45 1/3, 46), and for the Foot
+    // Locker and Nike shoes of 15 Dec 2026 the sizes the owner picked (45.5,
+    // 46.5 and 47 among them). No priceEUR: none here. `watch` names the shoe
+    // in Matrix's Shoe watch, and sync-stock.mjs writes its site price (shop
+    // price +20€ under 120€, +10€ from 120€, or the watch item's own `profit`:
+    // +25€ for the 15 Dec shoes) into product-stock.js. With no reading it
+    // shows "On request".
     // The price is still confirmed on WhatsApp. A new model can start as a
     // `placeholder: true` card (LX_SHOE_PLACEHOLDER), shown only in preview.
     {
@@ -610,62 +613,34 @@ const products = [
         description: "The Sabrina 4 in Bright Crimson, Infrared 23 and Black. A light, low shoe made for shooters and guards who never stop moving. Ordered for you: pick your size and we confirm the price and date on WhatsApp."
     },
     {
-        name: "Jordan Luka 5 Laser Fuchsia",
-        shelfName: "Jordan Luka 5",
-        sku: "LILX-SHOES-JORDAN-LUKA5-LF",
-        watch: "luka5-fuchsia",
-        onRequest: true, category: "shoes", status: "available", tile: "light",
-        colorGroup: "luka-5",
-        colorName: "Laser Fuchsia",
-        image: "assets/images/products/shoes/jordan-luka-5-laser-fuchsia-1.webp",
-        images: ["assets/images/products/shoes/jordan-luka-5-laser-fuchsia-1.webp", "assets/images/products/shoes/jordan-luka-5-laser-fuchsia-2.webp", "assets/images/products/shoes/jordan-luka-5-laser-fuchsia-3.webp", "assets/images/products/shoes/jordan-luka-5-laser-fuchsia-4.webp", "assets/images/products/shoes/jordan-luka-5-laser-fuchsia-5.webp", "assets/images/products/shoes/jordan-luka-5-laser-fuchsia-6.webp"],
-        optionTitle: "Select Size (EU)",
-        options: ["44.5", "45", "46"],
-        lead: "Luka Dončić's fifth, in Laser Fuchsia.",
-        description: "The Luka 5 in Laser Fuchsia, Fiberglass and Black. Wide and stable through the forefoot, for step-backs and hard stops. Ordered for you: pick your size and we confirm the price and date on WhatsApp."
-    },
-    {
-        name: "Jordan Luka 5 Lakers",
-        shelfName: "Jordan Luka 5",
-        sku: "LILX-SHOES-JORDAN-LUKA5-LAL",
-        watch: "luka5-lakers",
-        onRequest: true, category: "shoes", status: "available", tile: "light",
-        colorGroup: "luka-5",
-        colorName: "Lakers",
-        image: "assets/images/products/shoes/jordan-luka-5-lakers-1.webp",
-        images: ["assets/images/products/shoes/jordan-luka-5-lakers-1.webp", "assets/images/products/shoes/jordan-luka-5-lakers-2.webp", "assets/images/products/shoes/jordan-luka-5-lakers-3.webp", "assets/images/products/shoes/jordan-luka-5-lakers-4.webp", "assets/images/products/shoes/jordan-luka-5-lakers-5.webp", "assets/images/products/shoes/jordan-luka-5-lakers-6.webp"],
-        optionTitle: "Select Size (EU)",
-        options: ["44.5", "46"],
-        lead: "Luka Dončić's fifth, in Lakers colours.",
-        description: "The Luka 5 in Black, Varsity Maize and Purple Venom. Wide and stable through the forefoot, for step-backs and hard stops. Ordered for you: pick your size and we confirm the price and date on WhatsApp."
-    },
-    {
-        name: "Nike Giannis Freak 8",
-        shelfName: "Nike Giannis Freak 8",
-        sku: "LILX-SHOES-NIKE-FREAK8",
-        watch: "freak8",
-        onRequest: true, category: "shoes", status: "available", tile: "light",
-        colorName: "Black/Laser Orange",
-        image: "assets/images/products/shoes/nike-giannis-freak-8-1.webp",
-        images: ["assets/images/products/shoes/nike-giannis-freak-8-1.webp", "assets/images/products/shoes/nike-giannis-freak-8-2.webp", "assets/images/products/shoes/nike-giannis-freak-8-3.webp", "assets/images/products/shoes/nike-giannis-freak-8-4.webp", "assets/images/products/shoes/nike-giannis-freak-8-5.webp", "assets/images/products/shoes/nike-giannis-freak-8-6.webp"],
-        optionTitle: "Select Size (EU)",
-        options: ["44.5", "45", "46"],
-        lead: "Giannis Antetokounmpo's eighth, in black and orange.",
-        description: "The Freak 8 in Black, Laser Orange and Laser Crimson. A wrap-around sole that holds you in on the drive to the rim. Ordered for you: pick your size and we confirm the price and date on WhatsApp."
-    },
-    {
         name: "Puma MB.06 Shooting Star",
         shelfName: "Puma MB.06",
         sku: "LILX-SHOES-PUMA-MB06-SS",
         watch: "mb06-star",
         onRequest: true, category: "shoes", status: "available", tile: "light",
+        colorGroup: "mb-06",
         colorName: "Shooting Star",
         image: "assets/images/products/shoes/puma-mb06-shooting-star-1.webp",
         images: ["assets/images/products/shoes/puma-mb06-shooting-star-1.webp", "assets/images/products/shoes/puma-mb06-shooting-star-2.webp", "assets/images/products/shoes/puma-mb06-shooting-star-3.webp", "assets/images/products/shoes/puma-mb06-shooting-star-4.webp", "assets/images/products/shoes/puma-mb06-shooting-star-5.webp", "assets/images/products/shoes/puma-mb06-shooting-star-6.webp"],
         optionTitle: "Select Size (EU)",
-        options: ["44.5", "45", "46"],
+        options: ["44.5", "47"],
         lead: "LaMelo Ball's sixth, the Shooting Star.",
         description: "The MB.06 Shooting Star in Dark Amethyst and Lavender Alert. Puma's NITRO foam for a light, bouncy ride. Ordered for you: pick your size and we confirm the price and date on WhatsApp."
+    },
+    {
+        name: "Puma MB.06 Orbit",
+        shelfName: "Puma MB.06",
+        sku: "LILX-SHOES-PUMA-MB06-OR",
+        watch: "mb06-orbit",
+        onRequest: true, category: "shoes", status: "available", tile: "light",
+        colorGroup: "mb-06",
+        colorName: "Orbit",
+        image: "assets/images/products/shoes/puma-mb06-orbit-black-gold-1.webp",
+        images: ["assets/images/products/shoes/puma-mb06-orbit-black-gold-1.webp", "assets/images/products/shoes/puma-mb06-orbit-black-gold-2.webp", "assets/images/products/shoes/puma-mb06-orbit-black-gold-3.webp", "assets/images/products/shoes/puma-mb06-orbit-black-gold-4.webp", "assets/images/products/shoes/puma-mb06-orbit-black-gold-5.webp", "assets/images/products/shoes/puma-mb06-orbit-black-gold-6.webp"],
+        optionTitle: "Select Size (EU)",
+        options: ["44.5"],
+        lead: "LaMelo Ball's sixth, in black and gold.",
+        description: "The MB.06 Orbit in Black and Gold. A drop-in midsole keeps you close to the floor, and supportive side walls hold you steady on lateral moves. Ordered for you: pick your size and we confirm the price and date on WhatsApp."
     },
     {
         name: "adidas D.O.N. Issue 8 Rose Gold",
@@ -709,6 +684,92 @@ const products = [
         options: ["44.5", "45", "46"],
         lead: "LaMelo Ball's fifth, cut low, in blue.",
         description: "The MB.05 Lo Team in Ultra Blue and Intense Mint. A low cut on Puma's NITRO foam. Ordered for you: pick your size and we confirm the price and date on WhatsApp."
+    },
+    {
+        name: "Converse SHAI 001 Black/Lime Green",
+        shelfName: "Converse SHAI 001",
+        sku: "LILX-SHOES-CONVERSE-SHAI001-BLK",
+        watch: "shai001-black",
+        onRequest: true, category: "shoes", status: "available", tile: "light",
+        colorName: "Black/Lime Green",
+        image: "assets/images/products/shoes/converse-shai-001-black-1.webp",
+        images: ["assets/images/products/shoes/converse-shai-001-black-1.webp"],
+        optionTitle: "Select Size (EU)",
+        options: ["45", "46.5"],
+        lead: "Shai Gilgeous-Alexander's first, in black.",
+        description: "The SHAI 001 in Black and Lime Green. A low-top with a smooth, sculpted upper, covered lacing and a moulded heel that supports hard cuts. Ordered for you: pick your size and we confirm the price and date on WhatsApp."
+    },
+    {
+        name: "Nike Kobe 9 Protro Laser Crimson",
+        shelfName: "Nike Kobe 9 Protro",
+        sku: "LILX-SHOES-NIKE-KOBE9-LC",
+        watch: "kobe9-crimson",
+        onRequest: true, category: "shoes", status: "available", tile: "light",
+        colorName: "Laser Crimson",
+        image: "assets/images/products/shoes/nike-kobe-9-protro-laser-crimson-1.webp",
+        images: ["assets/images/products/shoes/nike-kobe-9-protro-laser-crimson-1.webp", "assets/images/products/shoes/nike-kobe-9-protro-laser-crimson-2.webp", "assets/images/products/shoes/nike-kobe-9-protro-laser-crimson-3.webp", "assets/images/products/shoes/nike-kobe-9-protro-laser-crimson-4.webp", "assets/images/products/shoes/nike-kobe-9-protro-laser-crimson-5.webp", "assets/images/products/shoes/nike-kobe-9-protro-laser-crimson-6.webp"],
+        optionTitle: "Select Size (EU)",
+        options: ["44.5", "46"],
+        lead: "Kobe's ninth, back as a Protro.",
+        description: "The Kobe 9 Protro in Laser Crimson and Silver. The low-cut Kobe 9 from 2014, rebuilt with React foam underfoot and a carbon fibre plate for stability on lateral cuts. Ordered for you: pick your size and we confirm the price and date on WhatsApp."
+    },
+    {
+        name: "Nike Caitlin 1 Cave Stone",
+        shelfName: "Nike Caitlin 1",
+        sku: "LILX-SHOES-NIKE-CAITLIN1-CS",
+        watch: "caitlin1-cave",
+        onRequest: true, category: "shoes", status: "available", tile: "light",
+        colorGroup: "caitlin-1",
+        colorName: "Cave Stone",
+        image: "assets/images/products/shoes/nike-caitlin-1-cave-stone-1.webp",
+        images: ["assets/images/products/shoes/nike-caitlin-1-cave-stone-1.webp", "assets/images/products/shoes/nike-caitlin-1-cave-stone-2.webp", "assets/images/products/shoes/nike-caitlin-1-cave-stone-3.webp", "assets/images/products/shoes/nike-caitlin-1-cave-stone-4.webp", "assets/images/products/shoes/nike-caitlin-1-cave-stone-5.webp", "assets/images/products/shoes/nike-caitlin-1-cave-stone-6.webp"],
+        optionTitle: "Select Size (EU)",
+        options: ["44.5", "45.5", "47"],
+        lead: "Caitlin Clark's first, in Cave Stone.",
+        description: "The Caitlin 1 in Light Orewood Brown and Cave Stone. An Air Zoom Turbo unit with Cushlon foam keeps every step-back smooth and controlled, under a light Nike Opticast upper. Ordered for you: pick your size and we confirm the price and date on WhatsApp."
+    },
+    {
+        name: "Nike Caitlin 1 Ice Cold",
+        shelfName: "Nike Caitlin 1",
+        sku: "LILX-SHOES-NIKE-CAITLIN1-IC",
+        watch: "caitlin1-ice",
+        onRequest: true, category: "shoes", status: "available", tile: "light",
+        colorGroup: "caitlin-1",
+        colorName: "Ice Cold",
+        image: "assets/images/products/shoes/nike-caitlin-1-ice-cold-1.webp",
+        images: ["assets/images/products/shoes/nike-caitlin-1-ice-cold-1.webp", "assets/images/products/shoes/nike-caitlin-1-ice-cold-2.webp", "assets/images/products/shoes/nike-caitlin-1-ice-cold-3.webp", "assets/images/products/shoes/nike-caitlin-1-ice-cold-4.webp", "assets/images/products/shoes/nike-caitlin-1-ice-cold-5.webp", "assets/images/products/shoes/nike-caitlin-1-ice-cold-6.webp"],
+        optionTitle: "Select Size (EU)",
+        options: ["44.5", "45.5", "47"],
+        lead: "Caitlin Clark's first, in Ice Cold.",
+        description: "The Caitlin 1 in White and Racer Blue. An Air Zoom Turbo unit with Cushlon foam keeps every step-back smooth and controlled, under a light Nike Opticast upper. Ordered for you: pick your size and we confirm the price and date on WhatsApp."
+    },
+    {
+        name: "Nike Giannis Immortality 5 Black/Volt",
+        shelfName: "Nike Giannis Immortality 5",
+        sku: "LILX-SHOES-NIKE-IMMORTALITY5-BV",
+        watch: "immortality5",
+        onRequest: true, category: "shoes", status: "available", tile: "light",
+        colorName: "Black/Volt",
+        image: "assets/images/products/shoes/nike-giannis-immortality-5-black-volt-1.webp",
+        images: ["assets/images/products/shoes/nike-giannis-immortality-5-black-volt-1.webp", "assets/images/products/shoes/nike-giannis-immortality-5-black-volt-2.webp", "assets/images/products/shoes/nike-giannis-immortality-5-black-volt-3.webp", "assets/images/products/shoes/nike-giannis-immortality-5-black-volt-4.webp", "assets/images/products/shoes/nike-giannis-immortality-5-black-volt-5.webp", "assets/images/products/shoes/nike-giannis-immortality-5-black-volt-6.webp"],
+        optionTitle: "Select Size (EU)",
+        options: ["44.5", "45", "46"],
+        lead: "Giannis Antetokounmpo's Immortality 5, in black and volt.",
+        description: "The Giannis Immortality 5 in Black, Volt and Light Smoke Grey. Double-stacked foam for heel support and a bouncy forefoot, with traction tuned for the Euro step. Ordered for you: pick your size and we confirm the price and date on WhatsApp."
+    },
+    {
+        name: "Nike Zoom Freak 8 Black/Volt",
+        shelfName: "Nike Zoom Freak 8",
+        sku: "LILX-SHOES-NIKE-ZFREAK8-BV",
+        watch: "zfreak8-black",
+        onRequest: true, category: "shoes", status: "available", tile: "light",
+        colorName: "Black/Volt",
+        image: "assets/images/products/shoes/nike-zoom-freak-8-black-volt-1.webp",
+        images: ["assets/images/products/shoes/nike-zoom-freak-8-black-volt-1.webp", "assets/images/products/shoes/nike-zoom-freak-8-black-volt-2.webp", "assets/images/products/shoes/nike-zoom-freak-8-black-volt-3.webp", "assets/images/products/shoes/nike-zoom-freak-8-black-volt-4.webp", "assets/images/products/shoes/nike-zoom-freak-8-black-volt-5.webp", "assets/images/products/shoes/nike-zoom-freak-8-black-volt-6.webp"],
+        optionTitle: "Select Size (EU)",
+        options: ["44.5", "45", "46"],
+        lead: "Giannis Antetokounmpo's eighth, in black.",
+        description: "The Zoom Freak 8 in Black, Volt and Light Smoke Grey. ReactX foam gives energy back on every take-off, and a foam sidewall holds you in when you plant and change direction. Ordered for you: pick your size and we confirm the price and date on WhatsApp."
     }
 ];
 
