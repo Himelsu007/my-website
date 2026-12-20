@@ -3,12 +3,26 @@ const events = [
     {
         type: "PICKUP GAME",
         title: "FULL COURT 5V5",
-        date:  "December 19th",
+        date:  "December 26th",
         time: "8:15PM-10PM",
         location: "Pavilhão Islâmico de Lisboa",
         map: "https://maps.apple/p/Xm1ZhhE9aKcVhj",
         spotsTaken: 0,
         spotsTotal: 20,
+        price: "€5",
+        priceLabel: "Entry Fee",
+        waitlist: false
+    },
+
+    {
+        type: "PICKUP GAME",
+        title: "FULL COURT 5V5",
+        date:  "December 19th",
+        time: "8:15PM-10PM",
+        location: "Pavilhão Islâmico de Lisboa",
+        map: "https://maps.apple/p/Xm1ZhhE9aKcVhj",
+        spotsTaken: 24,
+        spotsTotal: 24,
         price: "€5",
         priceLabel: "Entry Fee",
         waitlist: false
@@ -18,20 +32,6 @@ const events = [
         type: "PICKUP GAME",
         title: "FULL COURT 5V5",
         date:  "December 12th",
-        time: "8:15PM-10PM",
-        location: "Pavilhão Islâmico de Lisboa",
-        map: "https://maps.apple/p/Xm1ZhhE9aKcVhj",
-        spotsTaken: 0,
-        spotsTotal: 20,
-        price: "€5",
-        priceLabel: "Entry Fee",
-        waitlist: false
-    },
-
-    {
-        type: "PICKUP GAME",
-        title: "FULL COURT 5V5",
-        date:  "December 5th",
         time: "8:15PM-10PM",
         location: "Pavilhão Islâmico de Lisboa",
         map: "https://maps.apple/p/Xm1ZhhE9aKcVhj",
