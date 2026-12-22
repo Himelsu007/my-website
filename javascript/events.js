@@ -4,8 +4,8 @@ const events = [
         type: "PICKUP GAME",
         title: "FULL COURT 5V5",
         date:  "December 23rd",
-        time: "8:15PM-10PM",
-        signupTime: "8:30PM-10PM",
+        time: "8:30PM-10PM",
+        newTime: "8:15PM-10PM",
         location: "Pavilhão Islâmico de Lisboa",
         map: "https://maps.apple/p/Xm1ZhhE9aKcVhj",
         spotsTaken: 0,
@@ -43,6 +43,11 @@ const events = [
         waitlist: false
     }
 ];
+
+// Changing a run's time after people signed up: leave `time` as it was and put
+// the new one in `newTime`. The site shows the new time. The Sheet and Matrix
+// find a run's sign-ups by its first time, so they stay counted.
+events.forEach(e => { if (e.newTime) { e.signupTime = e.time; e.time = e.newTime; } });
 
 
 
