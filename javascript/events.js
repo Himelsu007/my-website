@@ -5,6 +5,7 @@ const events = [
         title: "FULL COURT 5V5",
         date:  "December 23rd",
         time: "8:15PM-10PM",
+        signupTime: "8:30PM-10PM",
         location: "Pavilhão Islâmico de Lisboa",
         map: "https://maps.apple/p/Xm1ZhhE9aKcVhj",
         spotsTaken: 0,

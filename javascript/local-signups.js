@@ -14,10 +14,12 @@
 
     // Key on the run's identity rather than its position in the array, so
     // reordering or removing runs in events.js can't shift a count onto the
-    // wrong game.
+    // wrong game. The Google Sheet counts spots by this key too: when a run's
+    // time changes after people signed up, put the first time in `signupTime`
+    // so those sign-ups keep counting.
     function runKey(run) {
         if (!run) return "";
-        return [run.title, run.date, run.time]
+        return [run.title, run.date, run.signupTime || run.time]
             .map(v => (v || "").toString().trim().toLowerCase())
             .join("|")
             .replace(/\s+/g, " ");
