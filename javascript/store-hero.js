@@ -169,7 +169,7 @@
     // ---- the scroll cue glides down to the shelf. The page's <base> makes a
     // bare "#..." link lead to the home page, so it names the store. ----
     var cue = hero.querySelector(".sh-scroll");
-    var shelf = document.getElementById("product_filter_bar");
+    var shelf = document.querySelector("#store_rail:not([hidden])") || document.getElementById("product_filter_bar");
     if (cue && shelf) cue.addEventListener("click", function (e) {
         e.preventDefault();
         shelf.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });

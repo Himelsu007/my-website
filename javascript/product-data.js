@@ -158,7 +158,9 @@ function loadProducts(filter = "all") {
     // compete with the sheet's.
     container.classList.toggle("is-rows", filter === "all");
     if (filter === "all") {
-        let pos = 0;
+        // With the carousel above it (store-rail.js), the shelf starts further
+        // down, and its photos can wait.
+        let pos = document.getElementById("store_rail") ? 4 : 0;
         const placed = new Set();
         const rows = [];
         SHELF_ROWS.concat([{ title: "More gear", filter: "all", test: () => true }]).forEach(row => {

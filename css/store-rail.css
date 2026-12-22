@@ -1,0 +1,105 @@
+/* =====================================================
+   STORE CAROUSEL: "Head to toe"
+   -----------------------------------------------------
+   Between the hero and the shelf, on the same paper: one of everything the
+   store sells, bigger than on the shelf, sliding sideways. The tiles in the
+   middle stand full size and the ones at the edges sit back a little, tied
+   to the scroll itself, so it costs nothing while it stands still. The cards
+   are the shelf's own (css/store-curated.css): white tiles, no borders.
+   ===================================================== */
+.rail {
+    --rail-pad: max(22px, calc((100% - 1180px) / 2 + 22px));   /* the shelf's own edge */
+    --rail-gap: 22px;
+    --rail-card: 330px;
+    margin: 0 0 56px;
+    scroll-margin-top: 84px;     /* clear of the fixed header */
+}
+.rail[hidden] { display: none; }
+.rail_head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 var(--rail-pad);
+    margin-bottom: 12px;
+}
+.rail_title {
+    margin: 0;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 44px;
+    line-height: 1;
+    letter-spacing: 0.005em;
+    text-transform: uppercase;
+    color: var(--sh-ink);
+}
+.rail_nav { display: flex; align-items: center; gap: 8px; }
+.rail_count {
+    margin-right: 10px;
+    font: 500 11.5px/1 ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    letter-spacing: 0.16em;
+    color: var(--sh-ink-3);
+    font-variant-numeric: tabular-nums;
+}
+.rail_btn {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #FFFFFF;
+    color: var(--sh-ink);
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+}
+.rail_btn:hover { background: var(--sh-ink); color: #FFFFFF; }
+.rail_btn:focus-visible { outline: 2px solid var(--sh-ink); outline-offset: 3px; }
+.rail_btn:disabled { opacity: 0.4; cursor: default; background: #FFFFFF; color: var(--sh-ink); }
+
+.rail_track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: var(--rail-card);
+    gap: var(--rail-gap);
+    /* holds its height until the cards are in, so nothing below jumps */
+    min-height: calc(var(--rail-card) + 90px);
+    padding: 8px var(--rail-pad) 6px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 var(--rail-pad);
+    scrollbar-width: none;
+}
+.rail_track::-webkit-scrollbar { display: none; }
+.rail_track .products_box { scroll-snap-align: start; }
+.shelf_area .rail_track .product_image_wrapper { border-radius: 20px; }
+.shelf_area .rail_track .tile-light .product_image,
+.shelf_area .rail_track .tile-dark .product_image { padding: 13%; }
+
+@supports (animation-timeline: view(inline)) {
+    @media (prefers-reduced-motion: no-preference) {
+        .rail_track .product_image_wrapper {
+            animation: rail-focus linear both;
+            animation-timeline: view(inline);
+        }
+    }
+}
+@keyframes rail-focus {
+    0% { transform: scale(0.86); }
+    20%, 80% { transform: none; }
+    100% { transform: scale(0.86); }
+}
+
+@media (max-width: 1024px) {
+    .rail { --rail-pad: 22px; --rail-card: 280px; }
+}
+@media (max-width: 640px) {
+    /* the same edge as the shelf's own rows */
+    .rail { --rail-pad: var(--shelf-pad, 16px); --rail-gap: 14px; --rail-card: 72vw; margin-bottom: 34px; }
+    .rail_title { font-size: 34px; }
+    .rail_btn { display: none; }       /* a thumb does it better */
+    .rail_count { margin-right: 0; }
+}
