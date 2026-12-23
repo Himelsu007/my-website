@@ -9,6 +9,7 @@
    asked for, so no consent required):
      - lx_signups        remembers you registered for a run
      - lx_signup_tally_* caches the shared spot count
+     - lx_lang           the language picked
      - lx_cookie_consent this choice itself
    ===================================================== */
 (function () {
@@ -49,17 +50,23 @@
         bar.setAttribute("role", "dialog");
         bar.setAttribute("aria-live", "polite");
         bar.setAttribute("aria-label", "Cookie choice");
+        var t = document.documentElement.lang.indexOf("pt") === 0 ? {
+            text: "Usamos cookies de análise para saber que jogos as pessoas veem. Nada é registado sem o teu sim. ",
+            link: "Ver a política (em inglês)", no: "Recusar", yes: "Aceitar"
+        } : {
+            text: "We use analytics cookies to see which runs people actually look at. Nothing is tracked unless you say yes. ",
+            link: "Read the policy", no: "Decline", yes: "Accept"
+        };
         bar.innerHTML =
             '<div class="ck-inner">' +
                 '<div class="ck-copy">' +
                     '<span class="ck-title">Cookies</span>' +
-                    '<p class="ck-text">We use analytics cookies to see which runs people actually look at. ' +
-                    'Nothing is tracked unless you say yes. ' +
-                    '<a href="' + POLICY + '" class="ck-link">Read the policy</a></p>' +
+                    '<p class="ck-text">' + t.text +
+                    '<a href="' + POLICY + '" class="ck-link">' + t.link + '</a></p>' +
                 '</div>' +
                 '<div class="ck-actions">' +
-                    '<button type="button" class="ck-btn ck-btn--no" data-ck="deny">Decline</button>' +
-                    '<button type="button" class="ck-btn ck-btn--yes" data-ck="grant">Accept</button>' +
+                    '<button type="button" class="ck-btn ck-btn--no" data-ck="deny">' + t.no + '</button>' +
+                    '<button type="button" class="ck-btn ck-btn--yes" data-ck="grant">' + t.yes + '</button>' +
                 '</div>' +
             '</div>';
         return bar;
@@ -86,6 +93,7 @@
             write(granted ? "granted" : "denied");
             if (granted) loadAnalytics();
             dismiss(bar);
+            document.dispatchEvent(new CustomEvent("lx:cookie-choice"));
         });
     }
 

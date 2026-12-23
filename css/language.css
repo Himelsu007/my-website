@@ -1,0 +1,29 @@
+/* Language choice: the menu's EN / PT switch and the home page's card
+   (javascript/language.js). */
+.lang-switch { display: flex; gap: 4px; }
+.lang-switch a {
+    min-width: 44px; padding: 12px 10px; border-radius: 8px; text-align: center; text-decoration: none;
+    font: 600 14px/1.2 'Inter', 'Inter Fallback', sans-serif; color: #a1a1aa;
+}
+.lang-switch a:hover { color: #fff; }
+.lang-switch a[aria-current] { background: rgba(255, 255, 255, 0.12); color: #fff; }
+
+.lang-card {
+    position: fixed; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 900;
+    width: 340px; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 18px;
+    border-radius: 14px; background: #fff; color: #0b0b0c; box-shadow: 0 16px 44px rgba(0, 0, 0, 0.45);
+    animation: lang-in .4s cubic-bezier(0.19, 1, 0.22, 1);
+}
+.lang-card p { margin: 0 0 14px; color: #0b0b0c; font: 600 16px/1.35 'Inter', 'Inter Fallback', sans-serif; }
+.lang-card div { display: flex; gap: 8px; }
+.lang-yes, .lang-no {
+    flex: 1; padding: 13px 8px; border: 0; border-radius: 9px; cursor: pointer; text-align: center; white-space: nowrap;
+    font: 600 14px/1.2 'Inter', 'Inter Fallback', sans-serif; text-decoration: none; color: #0b0b0c;
+}
+.lang-yes { background: #FFD700; }
+.lang-no { background: #ECEBE7; }
+.lang-yes:focus-visible, .lang-no:focus-visible { outline: 2px solid #0b0b0c; outline-offset: 2px; }
+.lang-switch a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@keyframes lang-in { from { opacity: 0; transform: translateY(14px); } }
+@media (max-width: 640px) { .lang-card { left: 16px; right: 16px; width: auto; bottom: calc(16px + env(safe-area-inset-bottom)); } }
+@media (prefers-reduced-motion: reduce) { .lang-card { animation: none; } }

@@ -10,6 +10,13 @@ xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
     <priority>1.0</priority>
 </url>
 
+<url>
+    <loc>https://www.lockedinlx.com/basquetebol-lisboa.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+</url>
+
 <!-- lx:store — written by tools/build-store.mjs -->
 <url>
     <loc>https://www.lockedinlx.com/merch.html</loc>
