@@ -115,9 +115,11 @@ function inStock(p) {
 
 const availabilityLabel = p => (inStock(p) ? "In stock" : p.status === "soon" ? "Coming soon" : "Out of stock");
 // Search shows about 60 characters: keep "Lisbon" only where it fits.
+// Socks named after a team's edition don't say they are socks; the title does.
 const pageTitle = p => {
-    const t = `${p.name} | Locked In Lx Lisbon`;
-    return t.length <= 60 ? t : `${p.name} | Locked In Lx`;
+    const name = p.category === "socks" && !/sock/i.test(p.name) ? `${p.name} Socks` : p.name;
+    const t = `${name} | Locked In Lx Lisbon`;
+    return t.length <= 60 ? t : `${name} | Locked In Lx`;
 };
 
 function metaDescription(p) {

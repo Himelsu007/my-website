@@ -405,7 +405,7 @@ section#upcoming_runs_container {
     margin-top:80px; 
 }
 
-.legal_heading_container > h2 { color:#FFD700; font-size:17px; letter-spacing:3.2px; }
+.legal_heading_container > h1 { color:#FFD700; font-size:17px; letter-spacing:3.2px; }
 
 #nike_elite_gear_heading_container_child { text-align:center; display:flex; align-items:center; justify-content:space-between; flex-direction:column; gap:px; }
     #nike_elite_gear_heading_container_child > h4 { color:#FFD700; font-size:32px; }

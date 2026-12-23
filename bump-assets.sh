@@ -25,6 +25,8 @@ PY
 if command -v node >/dev/null 2>&1; then
     node tools/sync-stock.mjs || exit 1
     node tools/build-store.mjs || exit 1
+    # Event data for Google; a problem here must not stop a run or stock push.
+    node tools/build-events.mjs || echo "event data NOT rebuilt" >&2
 else
     echo "node not found: store pages, sitemap and feed NOT rebuilt" >&2
 fi
