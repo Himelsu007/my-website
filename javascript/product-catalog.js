@@ -537,7 +537,7 @@ const products = [
         image: "assets/images/products/shoes/nike-kd19-university-red-1.webp",
         images: ["assets/images/products/shoes/nike-kd19-university-red-1.webp", "assets/images/products/shoes/nike-kd19-university-red-2.webp", "assets/images/products/shoes/nike-kd19-university-red-3.webp", "assets/images/products/shoes/nike-kd19-university-red-4.webp", "assets/images/products/shoes/nike-kd19-university-red-5.webp", "assets/images/products/shoes/nike-kd19-university-red-6.webp"],
         optionTitle: "Select Size (EU)",
-        options: ["44.5", "45"],
+        options: ["44.5"],
         lead: "Kevin Durant's 19th, in full red.",
         description: "The KD19 in University Red with University Gold and Stadium Green details. A dagger-shaped TPU frame locks the foot in on every cut, and Air Zoom Strobel cushioning gives energy back on every jump. Ordered for you: pick your size and we confirm the price and date on WhatsApp."
     },
@@ -623,7 +623,7 @@ const products = [
         image: "assets/images/products/shoes/puma-mb06-shooting-star-1.webp",
         images: ["assets/images/products/shoes/puma-mb06-shooting-star-1.webp", "assets/images/products/shoes/puma-mb06-shooting-star-2.webp", "assets/images/products/shoes/puma-mb06-shooting-star-3.webp", "assets/images/products/shoes/puma-mb06-shooting-star-4.webp", "assets/images/products/shoes/puma-mb06-shooting-star-5.webp", "assets/images/products/shoes/puma-mb06-shooting-star-6.webp"],
         optionTitle: "Select Size (EU)",
-        options: ["44.5", "47"],
+        options: ["47"],
         lead: "LaMelo Ball's sixth, the Shooting Star.",
         description: "The MB.06 Shooting Star in Dark Amethyst and Lavender Alert. Puma's NITRO foam for a light, bouncy ride. Ordered for you: pick your size and we confirm the price and date on WhatsApp."
     },
@@ -667,7 +667,7 @@ const products = [
         image: "assets/images/products/shoes/adidas-harden-vol-10-pink-lemonade-1.webp",
         images: ["assets/images/products/shoes/adidas-harden-vol-10-pink-lemonade-1.webp", "assets/images/products/shoes/adidas-harden-vol-10-pink-lemonade-2.webp", "assets/images/products/shoes/adidas-harden-vol-10-pink-lemonade-3.webp", "assets/images/products/shoes/adidas-harden-vol-10-pink-lemonade-4.webp", "assets/images/products/shoes/adidas-harden-vol-10-pink-lemonade-5.webp", "assets/images/products/shoes/adidas-harden-vol-10-pink-lemonade-6.webp"],
         optionTitle: "Select Size (EU)",
-        options: ["44 2/3", "45 1/3", "46"],
+        options: ["44 2/3"],
         lead: "James Harden's 10th, in Pink Lemonade.",
         description: "The Harden Volume 10 in Clear Pink, Core Black and Frozen Lemon. adidas sizes run in thirds, so these are the closest to EU 44.5, 45 and 46. Ordered for you: pick your size and we confirm the price and date on WhatsApp."
     },
@@ -684,34 +684,6 @@ const products = [
         options: ["44.5", "45", "46"],
         lead: "LaMelo Ball's fifth, cut low, in blue.",
         description: "The MB.05 Lo Team in Ultra Blue and Intense Mint. A low cut on Puma's NITRO foam. Ordered for you: pick your size and we confirm the price and date on WhatsApp."
-    },
-    {
-        name: "Converse SHAI 001 Black/Lime Green",
-        shelfName: "Converse SHAI 001",
-        sku: "LILX-SHOES-CONVERSE-SHAI001-BLK",
-        watch: "shai001-black",
-        onRequest: true, category: "shoes", status: "available", tile: "light",
-        colorName: "Black/Lime Green",
-        image: "assets/images/products/shoes/converse-shai-001-black-1.webp",
-        images: ["assets/images/products/shoes/converse-shai-001-black-1.webp"],
-        optionTitle: "Select Size (EU)",
-        options: ["45", "46.5"],
-        lead: "Shai Gilgeous-Alexander's first, in black.",
-        description: "The SHAI 001 in Black and Lime Green. A low-top with a smooth, sculpted upper, covered lacing and a moulded heel that supports hard cuts. Ordered for you: pick your size and we confirm the price and date on WhatsApp."
-    },
-    {
-        name: "Nike Kobe 9 Protro Laser Crimson",
-        shelfName: "Nike Kobe 9 Protro",
-        sku: "LILX-SHOES-NIKE-KOBE9-LC",
-        watch: "kobe9-crimson",
-        onRequest: true, category: "shoes", status: "available", tile: "light",
-        colorName: "Laser Crimson",
-        image: "assets/images/products/shoes/nike-kobe-9-protro-laser-crimson-1.webp",
-        images: ["assets/images/products/shoes/nike-kobe-9-protro-laser-crimson-1.webp", "assets/images/products/shoes/nike-kobe-9-protro-laser-crimson-2.webp", "assets/images/products/shoes/nike-kobe-9-protro-laser-crimson-3.webp", "assets/images/products/shoes/nike-kobe-9-protro-laser-crimson-4.webp", "assets/images/products/shoes/nike-kobe-9-protro-laser-crimson-5.webp", "assets/images/products/shoes/nike-kobe-9-protro-laser-crimson-6.webp"],
-        optionTitle: "Select Size (EU)",
-        options: ["44.5", "46"],
-        lead: "Kobe's ninth, back as a Protro.",
-        description: "The Kobe 9 Protro in Laser Crimson and Silver. The low-cut Kobe 9 from 2014, rebuilt with React foam underfoot and a carbon fibre plate for stability on lateral cuts. Ordered for you: pick your size and we confirm the price and date on WhatsApp."
     },
     {
         name: "Nike Caitlin 1 Cave Stone",
@@ -753,7 +725,7 @@ const products = [
         image: "assets/images/products/shoes/nike-giannis-immortality-5-black-volt-1.webp",
         images: ["assets/images/products/shoes/nike-giannis-immortality-5-black-volt-1.webp", "assets/images/products/shoes/nike-giannis-immortality-5-black-volt-2.webp", "assets/images/products/shoes/nike-giannis-immortality-5-black-volt-3.webp", "assets/images/products/shoes/nike-giannis-immortality-5-black-volt-4.webp", "assets/images/products/shoes/nike-giannis-immortality-5-black-volt-5.webp", "assets/images/products/shoes/nike-giannis-immortality-5-black-volt-6.webp"],
         optionTitle: "Select Size (EU)",
-        options: ["44.5", "45", "46"],
+        options: ["44.5"],
         lead: "Giannis Antetokounmpo's Immortality 5, in black and volt.",
         description: "The Giannis Immortality 5 in Black, Volt and Light Smoke Grey. Double-stacked foam for heel support and a bouncy forefoot, with traction tuned for the Euro step. Ordered for you: pick your size and we confirm the price and date on WhatsApp."
     },
@@ -767,7 +739,7 @@ const products = [
         image: "assets/images/products/shoes/nike-zoom-freak-8-black-volt-1.webp",
         images: ["assets/images/products/shoes/nike-zoom-freak-8-black-volt-1.webp", "assets/images/products/shoes/nike-zoom-freak-8-black-volt-2.webp", "assets/images/products/shoes/nike-zoom-freak-8-black-volt-3.webp", "assets/images/products/shoes/nike-zoom-freak-8-black-volt-4.webp", "assets/images/products/shoes/nike-zoom-freak-8-black-volt-5.webp", "assets/images/products/shoes/nike-zoom-freak-8-black-volt-6.webp"],
         optionTitle: "Select Size (EU)",
-        options: ["44.5", "45", "46"],
+        options: ["44.5"],
         lead: "Giannis Antetokounmpo's eighth, in black.",
         description: "The Zoom Freak 8 in Black, Volt and Light Smoke Grey. ReactX foam gives energy back on every take-off, and a foam sidewall holds you in when you plant and change direction. Ordered for you: pick your size and we confirm the price and date on WhatsApp."
     }
