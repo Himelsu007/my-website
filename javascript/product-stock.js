@@ -65,7 +65,7 @@ lxApplyShoeSizes({
     "LILX-SHOES-ADIDAS-HARDEN-10-PL": ["44 2/3"],
     "LILX-SHOES-PUMA-MB05LO-UB": ["44.5","45","46"],
     "LILX-SHOES-NIKE-KOBEAD-PV": ["44.5","45","45.5","46","47"],
-    "LILX-SHOES-NIKE-JA4-BS": ["44.5","45","46"],
+    "LILX-SHOES-NIKE-JA4-BS": ["44.5","46"],
     "LILX-SHOES-ADIDAS-AE3-LR": ["44 2/3","45 1/3","46 2/3"],
     "LILX-SHOES-CONVERSE-SHAILU-SR": ["44","45"],
     "LILX-SHOES-NIKE-WITNESS10-BG": ["44.5","45","45.5","46","47"],
