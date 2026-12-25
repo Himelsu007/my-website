@@ -913,6 +913,19 @@ function lxApplyPrices(prices) {
     });
 }
 
+// Shoes on request: the sizes the shops have now, from Matrix's Shoe watch
+// (product-stock.js, written by tools/sync-stock.mjs). They replace `options`;
+// a shoe with none left leaves the store, and comes back with its sizes.
+// A shoe that isn't in the list keeps the sizes written above.
+function lxApplyShoeSizes(sizes) {
+    for (var i = products.length - 1; i >= 0; i--) {
+        var p = products[i];
+        if (!p.onRequest || !sizes || !Object.prototype.hasOwnProperty.call(sizes, p.sku)) continue;
+        if (sizes[p.sku].length) p.options = sizes[p.sku].slice();
+        else products.splice(i, 1);
+    }
+}
+
 // Sizes follow Matrix, whatever was listed here.
 //  - Clothing (S / M / L / XL): every size Matrix holds, in that order; one at
 //    0 shows dimmed as "Out of stock". (A list of S, M, L once hid the white

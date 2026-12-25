@@ -224,12 +224,21 @@ ${body}
 // last prices stay.
 const sitePrice = (shop, profit) =>
     Math.round((shop + (typeof profit === "number" && profit >= 0 ? profit : shop < 120 ? 20 : 10)) * 100) / 100;
-let prices = null;
+// Their sizes come from the same reading: of the sizes watched in Matrix, the
+// ones the shop has now (the owner's call, 25 Dec 2026). An empty list takes
+// the shoe off the store until one is back. A size the page says nothing about
+// stays if the catalogue lists it; no reading, and the catalogue's sizes stay.
+const sizeNum = s => {
+    const m = String(s).replace(",", ".").match(/^(\d+(?:\.\d+)?)(?:\s+(\d)\/(\d))?/);
+    return m ? Number(m[1]) + (m[2] ? m[2] / m[3] : 0) : 0;
+};
+let prices = null, shoeSizes = null;
 if (fs.existsSync(SHOES)) {
     const shoes = JSON.parse(fs.readFileSync(SHOES, "utf8"));
     const watch = shoes.results || {};
     const items = Object.fromEntries((shoes.items || []).map(i => [i.id, i]));
     prices = {};
+    shoeSizes = {};
     for (const p of products) {
         if (!p.onRequest || !p.watch) continue;
         const r = watch[p.watch];
@@ -237,15 +246,28 @@ if (fs.existsSync(SHOES)) {
         if (got && typeof got.price === "number" && got.price > 0 && (!got.currency || got.currency === "EUR")) {
             prices[p.sku] = sitePrice(got.price, items[p.watch]?.profit);
         }
+        const states = Object.entries((got && got.sizes) || {});
+        if (states.length) {
+            shoeSizes[p.sku] = states
+                .filter(([size, is]) => is === "in" || (is == null && (p.options || []).includes(size)))
+                .map(([size]) => size).sort((a, b) => sizeNum(a) - sizeNum(b));
+        }
     }
 } else {
     const old = fs.existsSync(OUT) && fs.readFileSync(OUT, "utf8").match(/lxApplyPrices\(\{\n([\s\S]*?)\n\}\);/);
     if (old) prices = JSON.parse(`{${old[1]}}`);
+    const was = fs.existsSync(OUT) && fs.readFileSync(OUT, "utf8").match(/lxApplyShoeSizes\(\{\n([\s\S]*?)\n\}\);/);
+    if (was) shoeSizes = JSON.parse(`{${was[1]}}`);
 }
 const priceBody = prices ? Object.entries(prices).map(([sku, v]) => `    ${JSON.stringify(sku)}: ${v}`).join(",\n") : "";
 file += prices ? `// Shoes on request: the site price, from Matrix's Shoe watch.
 lxApplyPrices({
 ${priceBody}
+});
+` : "";
+file += shoeSizes && Object.keys(shoeSizes).length ? `// Shoes on request: the sizes in stock at the shops, from the same reading.
+lxApplyShoeSizes({
+${Object.entries(shoeSizes).map(([sku, v]) => `    ${JSON.stringify(sku)}: ${JSON.stringify(v)}`).join(",\n")}
 });
 ` : "";
 
