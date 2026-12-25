@@ -7,8 +7,8 @@ const events = [
         time: "8:15PM-10PM",
         location: "Pavilhão Islâmico de Lisboa",
         map: "https://maps.apple/p/Xm1ZhhE9aKcVhj",
-        spotsTaken: 0,
-        spotsTotal: 20,
+        spotsTaken: 24,
+        spotsTotal: 24,
         price: "€5",
         priceLabel: "Entry Fee",
         waitlist: false
