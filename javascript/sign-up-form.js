@@ -237,6 +237,24 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     })();
 
+    /* ===== Phone number =====
+       Asked so a sign-up can be reached even if its WhatsApp message was never
+       sent. Goes to the Sheet only. A waitlist request isn't logged there, so
+       it isn't asked for one. docs/google-apps-script.gs has the same rule. */
+    const phoneInput = document.getElementById("player-phone");
+    if (isWaitlist) {
+        const group = document.getElementById("phone-group");
+        if (group) group.remove();
+    }
+
+    /** "912 345 678" or "+44 7700 900123" -> "+351912345678"; "" if it isn't a number. */
+    function cleanPhone(raw) {
+        let v = String(raw || "").replace(/[^\d+]/g, "").replace(/^00/, "+");
+        if (/^9\d{8}$/.test(v)) v = "+351" + v;
+        else if (/^3519\d{8}$/.test(v)) v = "+" + v;
+        return /^\+[1-9]\d{7,14}$/.test(v) ? v : "";
+    }
+
     function getSelectedAgeGroup() {
         const selected = document.querySelector('input[name="age_group"]:checked');
         return selected ? selected.value : null;
@@ -264,6 +282,12 @@ document.addEventListener("DOMContentLoaded", () => {
                signup-motion.js shakes the field and says what it needs. */
             const missing = (field, msg) => (window.lxSignup ? lxSignup.flag(field, msg) : alert(msg));
             if (!playerName) return missing(document.getElementById("player-name"), "Add your first name.");
+            const phone = isWaitlist ? "" : cleanPhone(phoneInput && phoneInput.value);
+            if (!isWaitlist && phoneInput && !phone) {
+                return missing(phoneInput, phoneInput.value.trim()
+                    ? "Check the number. From outside Portugal, start with your country code, like +44."
+                    : "Add your phone number.");
+            }
             if (!ageGroup) return missing(document.querySelector(".age-selector"), "Pick your age group.");
 
             /* ===== PREPARE MESSAGE ===== */
@@ -326,6 +350,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         when:   [selectedRun.date, selectedRun.time].filter(Boolean).join(" \u00B7 "),
                         where:  (selectedRun.location || "").trim(),
                         player: playerName,
+                        phone:  phone,
                         age:    ageGroup,
                         guestsPlaying:  guests.play,
                         guestsWatching: guests.watch,

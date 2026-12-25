@@ -368,6 +368,7 @@ html,body {
     font-family:'Inter','Inter Fallback',sans-serif; font-size:12px; color:var(--su-dim);
     margin:-4px 0 12px; line-height:1.5;
 }
+#phone-hint{ margin:8px 0 0; }
 .guest-row{ display:flex; flex-direction:column; gap:10px; }
 .guest-line{
     display:flex; align-items:center; justify-content:space-between; gap:14px;

@@ -12,6 +12,10 @@
  *
  * Four tabs, created automatically:
  *   Signups  - one row per form submission. THIS is what the website counts.
+ *              Phone is the number they typed; "Text them" opens WhatsApp to
+ *              it with a message ready, for sign-ups that never sent theirs.
+ *              Source is Form, or Walk-in for people added in Matrix, whose
+ *              walk-ins arrive here by themselves and take a spot too.
  *   Roster   - one row per PERSON (player + each named guest), plus anyone
  *              you add by hand. Beyond capacity they go "Off the bench".
  *   Totals   - per-run headcount. Refresh from the "Locked In" menu.
@@ -44,24 +48,31 @@ var CAPACITY = {
 };
 var DEFAULT_CAPACITY = 20;
 
+var SIGNUP_HEAD = ['Timestamp', 'Run Key', 'Run', 'When', 'Where',
+                   'Player', 'Age Group', 'Playing Guests', 'Watching Guests', 'Spots',
+                   'Playing Guest Names', 'Watching Guest Names',
+                   'Phone', 'Text them', 'Source'];
+var WALKIN = 'Walk-in';
+
 /* ------------------------------------------------------------------ tabs */
 function sheet_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sh = ss.getSheetByName(SHEET_NAME);
-  var head = ['Timestamp', 'Run Key', 'Run', 'When', 'Where',
-              'Player', 'Age Group', 'Playing Guests', 'Watching Guests', 'Spots',
-              'Playing Guest Names', 'Watching Guest Names'];
+  var head = SIGNUP_HEAD;
   if (!sh) {
     sh = ss.insertSheet(SHEET_NAME);
     sh.appendRow(head);
     sh.setFrozenRows(1);
   } else {
-    // Sheets made before the guest-name columns existed are 10 wide - widen them
+    // Sheets made before the later columns existed are narrower - widen them
     if (sh.getMaxColumns() < head.length) {
       sh.insertColumnsAfter(sh.getMaxColumns(), head.length - sh.getMaxColumns());
     }
     if (sh.getLastRow() > 0 && !String(sh.getRange(1, 11).getValue()).trim()) {
       sh.getRange(1, 11, 1, 2).setValues([[head[10], head[11]]]);
+    }
+    if (sh.getLastRow() > 0 && !String(sh.getRange(1, 13).getValue()).trim()) {
+      sh.getRange(1, 13, 1, 3).setValues([[head[12], head[13], head[14]]]).setFontWeight('bold');
     }
   }
   return sh;
@@ -173,6 +184,11 @@ function doPost(e) {
       return json_({ ok: true, status: label });
     }
 
+    // Matrix's walk-ins for one run (see syncWalkins_). Locked like the above.
+    if (d.kind === 'walkins') {
+      return matrixOk_(d) ? syncWalkins_(d) : json_({ ok: false, error: 'locked' });
+    }
+
     if (d.kind === 'order') {
       var ref = String(d.ref || '').trim();
       if (!ref) return json_({ ok: false, error: 'no ref' });
@@ -210,6 +226,8 @@ function doPost(e) {
     var playing  = [].concat(d.playingNames  || []).filter(String);
     var watching = [].concat(d.watchingNames || []).filter(String);
 
+    var phone = phone_(d.phone);
+
     sheet_().appendRow([
       new Date(),
       String(d.runKey || ''),
@@ -222,7 +240,10 @@ function doPost(e) {
       Number(d.guestsWatching || 0),
       Number(d.spots || 1),
       playing.join(', '),
-      watching.join(', ')
+      watching.join(', '),
+      phone ? "'" + phone : '',        // the ' keeps it text, so the + stays
+      textThem_(phone, d.player, d.run, d.when),
+      'Form'
     ]);
 
     // Mirror each human into the Roster tab
@@ -234,6 +255,89 @@ function doPost(e) {
     return json_({ ok: true });
   } catch (err) {
     return json_({ ok: false, error: String(err) });
+  }
+}
+
+/** A number typed on the form -> "+351912345678", or '' if it isn't one. */
+function phone_(raw) {
+  var v = String(raw || '').replace(/[^\d+]/g, '').replace(/^00/, '+');
+  if (/^9\d{8}$/.test(v)) v = '+351' + v;
+  return /^\+[1-9]\d{7,14}$/.test(v) ? v : '';
+}
+
+/** The "Text them" cell: opens WhatsApp to their number, message written. */
+function textThem_(phone, player, run, when) {
+  if (!phone) return '';
+  var msg = 'Hi ' + String(player || '').trim() + '! It\u2019s Locked In Lx. We got your sign-up for ' +
+            String(run || 'the run') + (when ? ', ' + String(when) : '') +
+            ', but no WhatsApp message from you yet. Are you still coming?';
+  return '=HYPERLINK("https://wa.me/' + phone.replace(/\D/g, '') + '?text=' +
+         encodeURIComponent(msg) + '","Text them \u2192")';
+}
+
+/**
+ * Makes one run's Walk-in rows match the list Matrix sends:
+ *   {kind:'walkins', key, runKey, where, names:['Tiares', 'Adam']}
+ * New names are added to Signups (so the website counts their spot) and to
+ * Roster; names no longer on the list are taken off both. Rows from the form
+ * and rows typed by hand are never touched. Safe to send twice.
+ */
+function syncWalkins_(d) {
+  var key = String(d.runKey || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  var parts = key.split('|');
+  if (parts.length !== 3 || !parts[0] || !(d.names instanceof Array)) {
+    return json_({ ok: false, error: 'bad request' });
+  }
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var norm = function (v) { return String(v || '').trim().toLowerCase().replace(/\s+/g, ' '); };
+    // Never start with = + - @: a cell would run it as a formula
+    var names = d.names.map(function (v) { return String(v || '').trim().replace(/^[=+\-@]+/, ''); })
+      .filter(String).slice(0, 60);
+
+    var sh = sheet_();
+    var rows = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, 15).getValues() : [];
+    // Spelled as the form's rows spell this run, or rebuilt from its key.
+    var run = parts[0].toUpperCase();
+    var when = parts[1].charAt(0).toUpperCase() + parts[1].slice(1) + ' \u00B7 ' + parts[2].toUpperCase();
+    var where = String(d.where || '');
+    rows.some(function (r) {
+      if (norm(r[1]) !== key || !String(r[2]).trim()) return false;
+      run = String(r[2]); when = String(r[3]); where = String(r[4]);
+      return true;
+    });
+
+    // Tick off the names already there; what is left over on either side moves.
+    var reconcile = function (tab, list, isOurs, nameCol) {
+      var left = names.slice(), gone = [];
+      list.forEach(function (r, i) {
+        if (!isOurs(r)) return;
+        var at = left.map(norm).indexOf(norm(r[nameCol]));
+        if (at >= 0) left.splice(at, 1); else gone.push(i + 2);
+      });
+      gone.reverse().forEach(function (n) { tab.deleteRow(n); });
+      return { add: left, removed: gone.length };
+    };
+
+    var a = reconcile(sh, rows, function (r) {
+      return norm(r[1]) === key && String(r[14]).trim() === WALKIN;
+    }, 5);
+    a.add.forEach(function (name) {
+      sh.appendRow([new Date(), key, run, when, where, name, '', 0, 0, 1, '', '', '', '', WALKIN]);
+    });
+
+    var rs = roster_();
+    var people = rs.getLastRow() > 1 ? rs.getRange(2, 1, rs.getLastRow() - 1, 8).getValues() : [];
+    var b = reconcile(rs, people, function (r) {
+      return norm(r[0]) === norm(run) && norm(r[1]) === norm(when) && String(r[6]).trim() === WALKIN;
+    }, 2);
+    b.add.forEach(function (name) { addToRoster_(run, when, name, 'Player', 'Playing', WALKIN); });
+
+    if (a.add.length || a.removed || b.add.length || b.removed) refreshTotals();
+    return json_({ ok: true, added: a.add.length, removed: a.removed });
+  } finally {
+    lock.releaseLock();
   }
 }
 
@@ -269,7 +373,7 @@ function doGet(e) {
       if (!key) return;
       tally[key] = (tally[key] || 0) + (Number(r[9]) || 1);
     });
-    return json_({ ok: true, tally: tally });
+    return json_({ ok: true, tally: tally, v: 2 });   // v2: phones + walk-ins
   } catch (err) {
     return json_({ ok: false, error: String(err) });
   }
@@ -452,6 +556,12 @@ function refreshTotals() {
   });
 }
 
+/** Roster rows that come from Signups, so a rebuild writes them again. */
+function fromSignups_(source) {
+  var s = String(source || '').trim();
+  return s === 'Form' || s === WALKIN;
+}
+
 /**
  * Builds the Roster tab from every row already in Signups - use this once,
  * after pasting this script, so past sign-ups appear as names instead of
@@ -461,24 +571,25 @@ function refreshTotals() {
 function backfillRoster() {
   var rs = roster_();
 
-  // Drop existing Form rows, keep manual ones
+  // Drop existing Form and Walk-in rows, keep manual ones
   var n = rs.getLastRow() - 1;
   if (n > 0) {
     var existing = rs.getRange(2, 1, n, 8).getValues();
     for (var i = existing.length - 1; i >= 0; i--) {
-      if (String(existing[i][6]).trim() === 'Form') rs.deleteRow(i + 2);
+      if (fromSignups_(existing[i][6])) rs.deleteRow(i + 2);
     }
   }
 
   var sh = sheet_();
-  var width = Math.min(12, sh.getMaxColumns());
+  var width = Math.min(15, sh.getMaxColumns());
   var rows = sh.getLastRow() > 1
     ? sh.getRange(2, 1, sh.getLastRow() - 1, width).getValues()
     : [];
 
   rows.forEach(function (r) {
     var run = String(r[2] || ''), when = String(r[3] || '');
-    addToRoster_(run, when, r[5], 'Player', 'Playing', 'Form');
+    addToRoster_(run, when, r[5], 'Player', 'Playing',
+                 String(r[14] || '').trim() === WALKIN ? WALKIN : 'Form');
 
     String(r[10] || '').split(',').forEach(function (nm) {
       addToRoster_(run, when, nm, 'Guest', 'Playing', 'Form');
@@ -510,18 +621,20 @@ function repairSignupsAndRoster() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'd MMM HH:mm');
 
-  // ---- Signups: every row, first 12 columns, values only
+  // ---- Signups: every row, values only (the Text them link is written again)
   var oldS = ss.getSheetByName(SHEET_NAME);
   var signups = [];
   if (oldS && oldS.getLastRow() > 1) {
-    oldS.getRange(2, 1, oldS.getLastRow() - 1, 12).getValues().forEach(function (r) {
+    oldS.getRange(2, 1, oldS.getLastRow() - 1, Math.min(15, oldS.getMaxColumns())).getValues().forEach(function (r) {
       if (!String(r[0]).trim() && !String(r[5]).trim()) return;   // empty row
       signups.push([
         r[0] instanceof Date ? r[0] : (r[0] ? new Date(r[0]) : ''),
         String(r[1] || ''), String(r[2] || ''), String(r[3] || ''), String(r[4] || ''),
         String(r[5] || '').trim(), String(r[6] || ''),
         Number(r[7]) || 0, Number(r[8]) || 0, Number(r[9]) || 1,
-        String(r[10] || ''), String(r[11] || '')
+        String(r[10] || ''), String(r[11] || ''),
+        phone_(r[12]) ? "'" + phone_(r[12]) : '', textThem_(phone_(r[12]), r[5], r[2], r[3]),
+        String(r[14] || '')
       ]);
     });
   }
@@ -531,7 +644,7 @@ function repairSignupsAndRoster() {
   var manual = [];
   if (oldR && oldR.getLastRow() > 1) {
     oldR.getRange(2, 1, oldR.getLastRow() - 1, 8).getValues().forEach(function (r) {
-      if (String(r[2] || '').trim() && String(r[6] || '').trim() !== 'Form') {
+      if (String(r[2] || '').trim() && !fromSignups_(r[6])) {
         manual.push([String(r[0] || ''), String(r[1] || ''), String(r[2]).trim(),
                      String(r[3] || ''), String(r[4] || ''), '', String(r[6] || 'Manual'),
                      r[7] instanceof Date ? r[7] : new Date()]);
@@ -546,16 +659,13 @@ function repairSignupsAndRoster() {
   if (oldR) oldR.setName(ROSTER_NAME + ' (old ' + stamp + ')');
 
   var s = ss.insertSheet(SHEET_NAME, Math.max(0, sIndex - 1));
-  var sHead = ['Timestamp', 'Run Key', 'Run', 'When', 'Where',
-               'Player', 'Age Group', 'Playing Guests', 'Watching Guests', 'Spots',
-               'Playing Guest Names', 'Watching Guest Names'];
-  s.getRange(1, 1, 1, 12).setValues([sHead]).setFontWeight('bold');
+  s.getRange(1, 1, 1, 15).setValues([SIGNUP_HEAD]).setFontWeight('bold');
   if (signups.length) {
-    s.getRange(2, 1, signups.length, 12).setValues(signups);
+    s.getRange(2, 1, signups.length, 15).setValues(signups);
     s.getRange(2, 1, signups.length, 1).setNumberFormat('d mmm yyyy, hh:mm');
   }
   s.setFrozenRows(1);
-  s.autoResizeColumns(1, 12);
+  s.autoResizeColumns(1, 15);
 
   var r = ss.insertSheet(ROSTER_NAME, Math.max(0, rIndex - 1));
   r.getRange(1, 1, 1, 8).setValues([['Run', 'When', 'Name', 'Type', 'Role', 'Status', 'Source', 'Added']])
@@ -705,7 +815,7 @@ function rosterFor_(key) {
   try {
     var sh = roster_();
     var n = sh.getLastRow() - 1;
-    if (n < 1) return json_({ ok: true, people: [] });
+    if (n < 1) return json_({ ok: true, people: [], walkins: true });
     var rows = sh.getRange(2, 1, n, 8).getValues();
     var want = String(key).trim().toLowerCase();
     var people = [];
@@ -720,7 +830,7 @@ function rosterFor_(key) {
       people.push({ name: name, type: String(r[3] || ''), role: String(r[4] || ''),
                     status: String(r[5] || ''), source: String(r[6] || '') });
     });
-    return json_({ ok: true, people: people });
+    return json_({ ok: true, people: people, walkins: true });
   } catch (err) {
     return json_({ ok: false, error: String(err) });
   }

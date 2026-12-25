@@ -47,6 +47,8 @@
     function detailsDone() {
         var name = document.getElementById("player-name");
         if (!name || !name.value.trim()) return false;
+        var phone = document.getElementById("player-phone");
+        if (phone && !phone.value.trim()) return false;
         var groups = {};
         [].forEach.call(form.querySelectorAll('input[type="radio"]'), function (r) { groups[r.name] = groups[r.name] || r.checked; });
         return Object.keys(groups).every(function (g) { return groups[g]; });
@@ -119,7 +121,7 @@
             ], { duration: 420, easing: "ease-out" });
         }
         group.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
-        if (field.matches && field.matches("input[type=text], input:not([type])")) field.focus({ preventScroll: true });
+        if (field.matches && field.matches("input[type=text], input[type=tel], input:not([type])")) field.focus({ preventScroll: true });
     }
 
     /* ---------- sent ---------- */
