@@ -627,7 +627,9 @@ FEATURED PRODUCT
 .slide_arrow {
     position: absolute;
     top: 50%;
-    transform: translateY(-50%);
+    /* `translate`, not `transform`: the hover and press effects further down set
+       `transform`, which used to undo the centring and drop the arrow. */
+    translate: 0 -50%;
     width: 40px;
     height: 40px;
     display: flex;
@@ -653,7 +655,6 @@ FEATURED PRODUCT
 .slide_arrow:hover {
     background: rgba(255, 215, 0, 0.9);
     color: #0a0a0a;
-    transform: translateY(-50%) scale(1.06);
 }
 @media (hover: none) {
     .slide_arrow { opacity: 0.85; } /* always visible on touch */
