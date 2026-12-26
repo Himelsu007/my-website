@@ -273,6 +273,8 @@ function productPage(p) {
     h = swap(h, metaTag("name", "twitter:image"), `<meta name="twitter:image" content="${esc(image)}">`, "twitter:image");
     h = swap(h, metaTag("name", "twitter:image:alt"), `<meta name="twitter:image:alt" content="${esc(p.name)}">`, "twitter:image:alt");
     h = swap(h, /<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${url}">`, "canonical");
+    // <base href="/"> would send a bare #main to the home page
+    h = swap(h, /class="lx-skip" href="[^"]*"/, `class="lx-skip" href="${new URL(url).pathname}#main"`, "skip link");
     h = swap(h, /<!-- lx:store-ld -->[\s\S]*?<!-- \/lx:store-ld -->/, ldScript([
         productLd(p),
         crumbs(["Home", `${ORIGIN}/`], ["Store", STORE_URL], [p.name, url])

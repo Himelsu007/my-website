@@ -58,6 +58,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const btn = document.getElementById("send-booking");
     if (!btn) return;
 
+    let lastSent = "";              // a second tap reopens WhatsApp, but logs once
+
     btn.addEventListener("click", function () {
         const name = document.getElementById("player-name").value.trim();
         const age  = pick("age_group");
@@ -85,7 +87,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     "_blank", "noopener,noreferrer");
 
         // Log it to the same Google Sheet as the run signups
-        if (typeof postSignup === "function") {
+        if (typeof postSignup === "function" && lastSent !== message) {
+            lastSent = message;
             postSignup({
                 runKey: `training|${pack.id}`,
                 run:    `TRAINING — ${pack.name}`,

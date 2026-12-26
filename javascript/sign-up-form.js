@@ -17,6 +17,8 @@ document.addEventListener("DOMContentLoaded", () => {
     ========================================= */
     let selectedRun = null;
     let isPastSelectedRun = false;
+    let isFullRun = false;
+    let lastSent = "";              // what the Sheet already has from this visit
 
     (function fillRunSummary(){
         if (typeof events === "undefined" || !document.getElementById("run-summary")) return;
@@ -76,6 +78,27 @@ document.addEventListener("DOMContentLoaded", () => {
             spotsEl.textContent = total ? left : "\u2014";
             spotsEl.classList.toggle("is-full", total > 0 && left === 0);
             spotsEl.classList.toggle("is-low",  left > 0 && left <= 5);
+            if (tally && !isWaitlist && !isPastSelectedRun && total > 0 && left === 0) closeFullRun();
+        }
+
+        // Reached from an old link or a tab left open: a full run follows the
+        // same rule as its card on the home page.
+        function closeFullRun() {
+            if (isFullRun || lastSent) return;
+            const waitlistOn = (typeof run.waitlist === "boolean") ? run.waitlist
+                : (typeof SHOW_WAITLIST !== "undefined" && SHOW_WAITLIST);
+            if (waitlistOn) {
+                urlParams.set("status", "waitlist");
+                window.location.replace(window.location.pathname + "?" + urlParams);
+                return;
+            }
+            isFullRun = true;
+            const btn = document.getElementById("generate-pdf");
+            if (!btn) return;
+            btn.innerText = "THIS RUN IS FULL";
+            btn.disabled = true;
+            btn.style.opacity = "0.55";
+            btn.style.cursor = "default";
         }
 
         // A finished run reads its final number from events.js only, so an old
@@ -273,7 +296,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if(generateBtn) {
         generateBtn.addEventListener("click", function() {
 
-            if (isPastSelectedRun) return;          // finished run - nothing to send
+            if (isPastSelectedRun || isFullRun) return;   // finished or full - nothing to send
 
             const playerName = document.getElementById("player-name").value.trim();
             const ageGroup = getSelectedAgeGroup();
@@ -343,7 +366,9 @@ document.addEventListener("DOMContentLoaded", () => {
                Logged to the shared Google Sheet (so the count is the same for
                everyone) and remembered locally just to show a confirmation. */
             if (!isWaitlist && selectedRun) {
-                if (typeof postSignup === "function") {
+                // A second tap reopens WhatsApp but must not take the spots twice
+                if (typeof postSignup === "function" && lastSent !== message) {
+                    lastSent = message;
                     postSignup({
                         runKey: (typeof runKey === "function") ? runKey(selectedRun) : selectedRun.title,
                         run:    selectedRun.title,

@@ -758,7 +758,7 @@ function openProductModal(index, opener, opts = {}) {
         <!-- LIGHTBOX -->
         <div class="lightbox" id="image_lightbox" aria-hidden="true">
             <button class="lightbox_close" type="button" aria-label="Close fullscreen">&times;</button>
-            <img class="lightbox_img" src="" alt="${product.name}">
+            <img class="lightbox_img" alt="${product.name}">
         </div>
     `;
 

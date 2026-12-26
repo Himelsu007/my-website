@@ -97,6 +97,9 @@ function runEndsAt(event) {
     let dt = new Date(now.getFullYear(), monIdx, day, h, min, 0, 0);
     if (dt.getTime() - now.getTime() < -180 * 864e5) {
         dt = new Date(now.getFullYear() + 1, monIdx, day, h, min, 0, 0);
+    } else if (dt.getTime() - now.getTime() > 180 * 864e5) {
+        // In January, "December 26th" is the one just gone, not next Christmas
+        dt = new Date(now.getFullYear() - 1, monIdx, day, h, min, 0, 0);
     }
     return dt;
 }
@@ -114,11 +117,9 @@ function parseEventDate(str) {
     const monIdx = MONTHS.indexOf(m[1].slice(0, 3));
     const day = parseInt(m[2], 10);
     if (monIdx < 0 || !day) return null;
-    let wk = "";
-    try {
-        const d = new Date(new Date().getFullYear(), monIdx, day);
-        wk = WEEKDAYS[d.getDay()];
-    } catch (e) {}
+    // Same year as runEndsAt, so a January run listed in December gets its own weekday
+    const at = runEndsAt({ date: str });
+    const wk = at ? WEEKDAYS[at.getDay()] : "";
     return { wk, day, mon: MONTH_LABEL[monIdx] };
 }
 
