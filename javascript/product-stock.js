@@ -29,7 +29,7 @@ lxApplyStock({
 });
 // Shoes on request: the site price, from Matrix's Shoe watch.
 lxApplyPrices({
-    "LILX-SHOES-NIKE-KD19-UR": 123.99,
+    "LILX-SHOES-NIKE-KD19-UR": 139.99,
     "LILX-SHOES-ADIDAS-HARDEN-10-RR": 115.99,
     "LILX-SHOES-NIKE-KD19-SE-WL": 169.99,
     "LILX-SHOES-NIKE-JA4-RADAR": 136.99,
@@ -58,8 +58,8 @@ lxApplyShoeSizes({
     "LILX-SHOES-NIKE-KD19-SE-WL": ["44.5","45","46"],
     "LILX-SHOES-NIKE-JA4-RADAR": ["44.5","45"],
     "LILX-SHOES-NIKE-JA-TWELVE-TIME": ["44.5","45","46"],
-    "LILX-SHOES-NIKE-SABRINA4-BC": ["44.5","45"],
-    "LILX-SHOES-PUMA-MB06-SS": ["47"],
+    "LILX-SHOES-NIKE-SABRINA4-BC": ["45"],
+    "LILX-SHOES-PUMA-MB06-SS": [],
     "LILX-SHOES-PUMA-MB06-OR": ["44.5"],
     "LILX-SHOES-ADIDAS-DON8-RG": ["44 2/3","45 1/3","46"],
     "LILX-SHOES-ADIDAS-HARDEN-10-PL": ["44 2/3"],
@@ -72,6 +72,6 @@ lxApplyShoeSizes({
     "LILX-SHOES-NIKE-CUTACAD2-BW": ["44.5","45","45.5","46","47"],
     "LILX-SHOES-NIKE-CAITLIN1-CS": ["44.5","45.5","47"],
     "LILX-SHOES-NIKE-CAITLIN1-IC": ["44.5","45.5","47"],
-    "LILX-SHOES-NIKE-IMMORTALITY5-BV": ["44.5"],
+    "LILX-SHOES-NIKE-IMMORTALITY5-BV": [],
     "LILX-SHOES-NIKE-ZFREAK8-BV": ["44.5"]
 });
