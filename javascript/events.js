@@ -122,6 +122,22 @@ function parseEventDate(str) {
     return { wk, day, mon: MONTH_LABEL[monIdx] };
 }
 
+/** The order the cards are shown in: the next run first, finished runs last
+    (latest of those first). Each keeps its place in `events` as `i`, because
+    the sign-up links (?run=i) look the run up by it. */
+function runsInOrder() {
+    return events
+        .map((event, i) => {
+            const at = runEndsAt(event);
+            return { event, i, past: isPastRun(event), at: at ? at.getTime() : Infinity };
+        })
+        .sort((a, b) => {
+            if (a.past !== b.past) return a.past ? 1 : -1;
+            if (a.at === b.at) return a.i - b.i;
+            return a.past ? b.at - a.at : a.at - b.at;
+        });
+}
+
 const container = document.getElementById("events_container");
 
 function renderEvents(tally, pending) {
@@ -130,9 +146,8 @@ function renderEvents(tally, pending) {
     // Forget locally-stored sign-ups for runs that no longer exist
     if (typeof pruneLocalSignups === "function") pruneLocalSignups(events);
 
-    events.forEach((event, i) => {
+    runsInOrder().forEach(({ event, i, past }) => {
         const total = event.spotsTotal || 0;
-        const past  = isPastRun(event);
         const shared = (tally && typeof runKey === "function")
             ? (Number(tally[runKey(event)]) || 0) : 0;
         // Upcoming: sign-ups in the Sheet come on top of the spotsTaken here

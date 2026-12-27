@@ -16,6 +16,7 @@ Static HTML/CSS/JS for www.lockedinlx.com: Lisbon pickup basketball runs, traini
 - Runs can be pushed from Matrix (Business → Pickup games → a run → Push). It runs `tools/publish-run.sh`, which uses `tools/runs.mjs` to add the run to `javascript/events.js`:
   - the oldest of the three listed runs drops off;
   - a run on a date already listed is updated in place instead;
+  - the file keeps runs newest first, but the home page shows the next run first and finished ones last (the owner's call, 27 Dec 2026; `runsInOrder` in `events.js`);
   - it then runs `./bump-assets.sh`, commits "Runs: add …, drop …" and pushes;
   - like the stock publish, it stops at "busy" while the repo has uncommitted changes.
 - The site is published by `.github/workflows/static.yml`, which uploads the repo as it is (no Jekyll) after removing `CLAUDE.md`, `docs/`, `tools/`, `bump-assets.sh` and `skills-lock.json`. Anything else in the repo is public, so keep personal details out of it.
