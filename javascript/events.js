@@ -233,8 +233,11 @@ function renderEvents(tally, pending) {
             ctaHTML = `<a class="bk-cta" href="${href}">${ctaLabel} ${arrowSvg}</a>`;
         }
 
+        // The New Year artwork on the 2 January 2027 run (javascript/new-year.js)
+        const newYear = !past && window.lxNewYear && window.lxNewYear.wants(runEndsAt(event));
+
         const card = `
-        <article class="bk-card" data-status="${status}"${registered ? ' data-registered="1"' : ''}>
+        <article class="bk-card${newYear ? " bk-card--newyear" : ""}" data-status="${status}"${registered ? ' data-registered="1"' : ''}>
             <span class="bk-beam" aria-hidden="true"></span>
             <div class="bk-body">
                 <div class="bk-top">
@@ -279,6 +282,7 @@ function renderEvents(tally, pending) {
         </article>`;
 
         container.insertAdjacentHTML("beforeend", card);
+        if (newYear) window.lxNewYear.mount(container.lastElementChild);
     });
     revealCards();
 }

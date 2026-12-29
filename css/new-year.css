@@ -1,0 +1,84 @@
+/* =====================================================
+   NEW YEAR ARTWORK on the 2 January 2027 run card
+   -----------------------------------------------------
+   See javascript/new-year.js. The art stands above the card, outside its
+   content, so the card keeps its size and its neighbours don't stretch.
+   To take it out after the run: delete this file, new-year.js,
+   assets/images/new-year/ and their two lines in index.html.
+   ===================================================== */
+#events_container{ --ny-room:214px; --ny-width:396px; --ny-bleed:84px; }
+
+/* the first row needs the headroom... */
+#events_container:has(.bk-card--newyear){ padding-top:var(--ny-room); }
+#events_container .bk-card--newyear{ overflow:visible; }
+#events_container .bk-card--newyear::after{ inset:0; }      /* the card used to clip this layer */
+
+#events_container .bk-card--newyear > .ny{
+    position:absolute;
+    left:0; right:0; bottom:100%;
+    height:var(--ny-room);
+    z-index:0;
+    pointer-events:none;
+    user-select:none;
+}
+.ny-sky{
+    position:absolute;
+    left:calc(var(--ny-bleed) * -1); top:-14px;
+    width:calc(100% + var(--ny-bleed) * 2); height:calc(100% + 22px);
+    /* bursts fade out at the sides and top instead of being cut */
+    -webkit-mask:linear-gradient(transparent,#000 26px) , linear-gradient(90deg,transparent,#000 22px calc(100% - 22px),transparent);
+            mask:linear-gradient(transparent,#000 26px) , linear-gradient(90deg,transparent,#000 22px calc(100% - 22px),transparent);
+    -webkit-mask-composite:source-in;
+            mask-composite:intersect;
+}
+
+/* The picture has a margin of 7.45% of its height all round, so the balloons
+   stand on the card's edge when it sits that much lower. */
+.ny-year{
+    position:absolute; left:50%; bottom:0;
+    width:var(--ny-width); aspect-ratio:1242 / 470;
+    transform:translate(-50%,7.1%);
+}
+.ny-foil, .ny-year img{ position:absolute; left:0; top:0; width:100%; height:100%; display:block; max-width:none; }
+.ny-foil{ transform-origin:50% 100%; }
+.ny-ball{ position:absolute; left:24.32%; top:9.79%; width:31.40%; height:82.98%; transform-origin:50% 100%; }
+.ny-year .ny-flash{ opacity:0; will-change:opacity; }
+
+/* light falling on the top of the card */
+.ny-spill{
+    --tint:255,196,64; --from:50%;
+    position:absolute; left:0; right:0; top:100%; height:130px;
+    border-radius:18px 18px 0 0;
+    background:radial-gradient(60% 100% at var(--from) 0, rgba(var(--tint),.20), rgba(var(--tint),.05) 55%, transparent 100%);
+    opacity:0; transition:opacity .6s ease;
+}
+.ny-go .ny-spill{ opacity:.35; }
+
+@media (prefers-reduced-motion:no-preference){
+    .bk-card--newyear:not(.ny-go) .ny-year{ opacity:0; }
+    .bk-card--newyear.ny-go .ny-year{ transition:opacity .35s ease; }
+    .bk-card--newyear:not(.ny-go) .ny-ball{ opacity:0; }
+    .bk-card--newyear.ny-go:not(.ny-set) .ny-ball{ animation:ny-drop 1.2s .13s both; }
+    .bk-card--newyear.ny-go:not(.ny-set) .ny-foil{ animation:ny-shove .6s .55s cubic-bezier(.3,.7,.3,1); }
+}
+/* falls, squashes, bounces twice, settles; it lands at 36% (LAND in new-year.js) */
+@keyframes ny-drop{
+    0%{ transform:translateY(-230%); opacity:0; animation-timing-function:cubic-bezier(.5,0,.9,.6); }
+    10%{ opacity:1; }
+    36%{ transform:none; opacity:1; animation-timing-function:ease-out; }
+    41%{ transform:scale(1.09,.88); animation-timing-function:cubic-bezier(.2,.6,.4,1); }
+    60%{ transform:translateY(-36%); animation-timing-function:cubic-bezier(.6,0,.8,.4); }
+    77%{ transform:none; animation-timing-function:ease-out; }
+    80%{ transform:scale(1.04,.95); animation-timing-function:cubic-bezier(.2,.6,.4,1); }
+    89%{ transform:translateY(-8%); animation-timing-function:cubic-bezier(.6,0,.8,.4); }
+    100%{ transform:none; opacity:1; }
+}
+/* the balloons give a little when it lands */
+@keyframes ny-shove{ 0%,100%{ transform:none; } 25%{ transform:scale(1.012,.965); } 60%{ transform:scale(.997,1.012); } }
+
+/* One column: only this card needs the headroom, wherever it is in the list */
+@media (max-width:833px){
+    #events_container{ --ny-room:166px; --ny-width:min(326px, calc(100vw - 48px)); --ny-bleed:16px; }
+    #events_container:has(.bk-card--newyear){ padding-top:0; }
+    #events_container .bk-card--newyear{ margin-top:var(--ny-room); }
+}
