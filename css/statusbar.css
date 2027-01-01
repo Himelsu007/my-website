@@ -1,5 +1,5 @@
 /* =====================================================
-   SAFARI'S BARS — white behind the status bar, every page
+   SAFARI'S BARS — black status bar on the dark pages, white in the store
    -----------------------------------------------------
    iOS 26 Safari ignores theme-color. It looks a few pixels into the
    middle of the top edge (and of the bottom one, behind the address bar)
@@ -10,10 +10,12 @@
    see-through, or with a backdrop blur. The header is all of those but the
    first: transparent at the top, blurred glass once scrolled.
 
-   So a bar gets an invisible 12px strip on its edge. The white is clipped
-   to an empty content box, so it is never drawn: Safari reads white,
-   nobody sees it. No border: Safari can take a border's colour instead.
-   theme-color is white too, for older iPhones and Android Chrome.
+   So a bar gets an invisible 12px strip on its edge. Its colour is clipped
+   to an empty content box, so it is never drawn: Safari reads it, nobody
+   sees it. No border: Safari can take a border's colour instead.
+   Black on every dark page, white in the store (html.lx-store), whose top
+   is light. Each page's theme-color says the same, for older iPhones and
+   Android Chrome.
    ===================================================== */
 .lx-statusbar,
 .lx-chin { display: none; }
@@ -26,9 +28,11 @@
         box-sizing: border-box;
         height: 12px;
         padding-top: 12px;              /* no content box left... */
-        background-color: #fff;         /* ...so this is read, never painted */
+        background-color: #000;         /* ...so this is read, never painted */
         background-clip: content-box;
     }
+    .lx-store .lx-statusbar,
+    .lx-store .lx-chin { background-color: #fff; }
 
     /* The status bar. Over the header (1000), under the menu, sheets and
        the bag. 12px clears every header button: the highest, the menu once

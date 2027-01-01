@@ -105,10 +105,10 @@ Static HTML/CSS/JS for www.lockedinlx.com: Lisbon pickup basketball runs, traini
   - large monitors: 90% for the site, 100% for the store
   - the store's header always matches the other pages' header
 - **Phones:**
-  - Every page's status bar area is white, with no line showing under it, and so is the bar behind Safari's address bar while a product sheet is open (`css/statusbar.css`).
+  - The status bar area is black on the dark pages and white in the store (`html.lx-store`), with no line showing under it (the owner's call, 1 Jan 2027; it was white everywhere before). The bar behind Safari's address bar is white while a product sheet is open (`css/statusbar.css`).
     - iOS 26 Safari ignores `theme-color`. It colours each bar from the CSS `background-color` of the frontmost fixed element at that edge, and skips any element 10 px tall or less.
-    - `.lx-statusbar` (top, every page) and `.lx-chin` (bottom, store) are 12 px strips whose white is clipped to an empty box: Safari reads it, nothing is drawn. Don't make them thinner, give them a border, or let their white show.
-    - `theme-color` stays white on every page, and in `site.webmanifest`, for older iPhones and Android.
+    - `.lx-statusbar` (top, every page) and `.lx-chin` (bottom, store) are 12 px strips whose colour is clipped to an empty box: Safari reads it, nothing is drawn. Don't make them thinner, give them a border, or let their colour show.
+    - `theme-color` matches each page's strip, for older iPhones and Android: `#000000` on the dark pages and in `site.webmanifest`, `#ffffff` in the store and on `404.html` (light, no strip).
   - Nothing may be wider than the screen: a sideways swipe must never move the page (the owner's rule). Check `document.body.scrollWidth` against the screen width at 320–430 px after any layout change. Sideways rows (the store shelf) run to the edges by exactly their container's padding (`--shelf-pad`), and the store keeps `overflow-x` guards on phones.
   - Full-screen overlays must be `visibility: hidden` when closed. iOS Safari paints the colour of fixed layers behind its bars, which showed up as black bands.
 - **Home page:** don't redesign it without asking first. A type-led "sentence as layout" redesign was rejected. Keep the current brand look: the plum "LOCKED IN?", the section labels, and the event cards with the moving border.
