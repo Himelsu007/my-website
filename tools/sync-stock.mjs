@@ -228,6 +228,10 @@ const sitePrice = (shop, profit) =>
 // ones the shop has now (the owner's call, 25 Dec 2026). An empty list takes
 // the shoe off the store until one is back. A size the page says nothing about
 // stays if the catalogue lists it; no reading, and the catalogue's sizes stay.
+// A page the shop took down (404 / 410: Foot Locker does this when a shoe
+// sells out) counts as sold out too (the owner's call, 1 Jan 2027). Any other
+// failed read (blocked, offline) keeps the last good reading.
+const pageGone = r => !!r && !r.ok && (r.gone === true || /\banswered (404|410)\b/.test(r.reason || ""));
 const sizeNum = s => {
     const m = String(s).replace(",", ".").match(/^(\d+(?:\.\d+)?)(?:\s+(\d)\/(\d))?/);
     return m ? Number(m[1]) + (m[2] ? m[2] / m[3] : 0) : 0;
@@ -247,7 +251,8 @@ if (fs.existsSync(SHOES)) {
             prices[p.sku] = sitePrice(got.price, items[p.watch]?.profit);
         }
         const states = Object.entries((got && got.sizes) || {});
-        if (states.length) {
+        if (pageGone(r)) shoeSizes[p.sku] = [];
+        else if (states.length) {
             shoeSizes[p.sku] = states
                 .filter(([size, is]) => is === "in" || (is == null && (p.options || []).includes(size)))
                 .map(([size]) => size).sort((a, b) => sizeNum(a) - sizeNum(b));
